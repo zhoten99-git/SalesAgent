@@ -1,0 +1,45 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon
+._*
+
+# Claude
+.claude/
+
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.egg-info/
+dist/
+build/
+.eggs/
+*.egg
+.venv/
+venv/
+env/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Database (contains production data)
+Quote/backend/sales_agent.db
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Large binary files
+*.pdf
+*.docx
+*.xlsx
+
+# ZIP files
+*.zip

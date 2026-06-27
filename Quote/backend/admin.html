@@ -1,0 +1,4443 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>辛孚营销Agent - 管理端（商品中心 &amp; 项目管理）</title>
+<style>
+/* ===========================================================
+   辛孚科技 UI 设计规范 v1.0
+   基于《辛孚科技UI设计规范》— 企业级后台管理系统设计语言
+   最后更新: 2026-06-08
+   =========================================================== */
+
+/* ===== CSS Design Tokens ===== */
+:root {
+  /* ---- 品牌色 ---- */
+  --primary: #3853e2;
+  --primary-hover: #2d44c8;
+  --primary-active: #2538a0;
+  --primary-dark: #2d44c8;
+  --primary-light: #e8ecfc;
+  --primary-lightest: #f2f4fd;
+
+  /* ---- 功能色 ---- */
+  --success: #72c23f;
+  --success-hover: #5ea832;
+  --success-light: #eef7e5;
+  --success-lightest: #f6fbf2;
+  --warning: #dba54b;
+  --warning-hover: #c08e35;
+  --warning-light: #fdf4e5;
+  --warning-lightest: #fefaf3;
+  --danger: #ec5b56;
+  --danger-hover: #d43e39;
+  --danger-light: #fde8e7;
+  --danger-lightest: #fef5f4;
+  --info: #0ea5e9;
+  --info-light: #e0f2fe;
+
+  /* ---- 灰度（蓝灰色调） ---- */
+  --gray-25: #f8f9fb;
+  --gray-50: #f3f3f6;
+  --gray-100: #eaecf2;
+  --gray-200: #dde1e9;
+  --gray-300: #cdd3dc;
+  --gray-400: #9ba3b0;
+  --gray-500: #6b7280;
+  --gray-600: #4b5563;
+  --gray-700: #374151;
+  --gray-800: #1f2937;
+  --gray-900: #111827;
+  --gray-950: #0a0a0f;
+
+  /* ---- 圆角 ---- */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius: 8px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+
+  /* ---- 阴影 ---- */
+  --shadow-xs: 0 1px 2px rgba(16,24,40,0.05);
+  --shadow-sm: 0 1px 3px rgba(16,24,40,0.08), 0 1px 2px rgba(16,24,40,0.06);
+  --shadow: 0 4px 8px -2px rgba(16,24,40,0.08), 0 2px 4px -2px rgba(16,24,40,0.06);
+  --shadow-md: 0 8px 16px -4px rgba(16,24,40,0.08), 0 4px 8px -4px rgba(16,24,40,0.06);
+  --shadow-lg: 0 20px 24px -8px rgba(16,24,40,0.12), 0 8px 8px -4px rgba(16,24,40,0.04);
+  --shadow-xl: 0 24px 48px -12px rgba(16,24,40,0.18);
+
+  /* ---- 间距 ---- */
+  --spacing-xs: 4px;
+  --spacing-sm: 8px;
+  --spacing: 12px;
+  --spacing-md: 16px;
+  --spacing-lg: 24px;
+  --spacing-xl: 32px;
+  --spacing-2xl: 40px;
+
+  /* ---- 字号 ---- */
+  --font-xs: 11px;
+  --font-sm: 12px;
+  --font-base: 14px;
+  --font-md: 15px;
+  --font-lg: 18px;
+  --font-xl: 24px;
+  --font-2xl: 28px;
+
+  /* ---- 过渡 ---- */
+  --transition-fast: 0.15s ease;
+  --transition: 0.2s ease;
+  --transition-slow: 0.3s ease;
+
+  /* ---- 布局 ---- */
+  --max-width: 1280px;
+  --header-h: 56px;
+  --tab-h: 44px;
+
+  /* ---- 侧边栏 ---- */
+  --sidebar-w: 240px;
+  --sidebar-collapsed-w: 64px;
+  --sidebar-bg: var(--gray-900);
+  --sidebar-hover-bg: rgba(255,255,255,0.08);
+  --sidebar-active-bg: var(--primary);
+  --sidebar-text: #cbd5e0;
+  --sidebar-text-hover: #fff;
+  --sidebar-transition: 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ===== Reset & Base ===== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Helvetica Neue", sans-serif;
+  font-size: var(--font-base);
+  color: var(--gray-800);
+  background: var(--gray-25);
+  line-height: 1.6;
+  min-height: 100vh;
+}
+a { color: var(--primary); text-decoration: none; transition: color var(--transition-fast); }
+a:hover { color: var(--primary-hover); }
+::selection { background: var(--primary-light); color: var(--primary-dark); }
+
+/* ===========================================================
+   Sidebar Layout (iView Admin Style)
+   =========================================================== */
+
+/* ===== Layout Wrapper ===== */
+.sa-layout {
+  display: flex;
+  min-height: 100vh;
+}
+
+/* ===== Sidebar ===== */
+.sa-sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: var(--sidebar-w);
+  background: var(--sidebar-bg);
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  transition: width var(--sidebar-transition);
+  box-shadow: 2px 0 8px rgba(0,0,0,0.15);
+}
+.sa-sidebar.collapsed { width: var(--sidebar-collapsed-w); }
+
+.sa-sidebar-logo {
+  height: var(--header-h);
+  display: flex;
+  align-items: center;
+  padding: 0 20px;
+  gap: 10px;
+  border-bottom: 1px solid rgba(255,255,255,0.08);
+  flex-shrink: 0;
+  color: #fff;
+  font-size: var(--font-lg);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.sa-sidebar-logo .icon { font-size: 22px; line-height: 1; flex-shrink: 0; }
+.sa-sidebar-logo .text { transition: opacity 0.2s; }
+.sa-sidebar-logo .text span { color: var(--primary); }
+.sa-sidebar-logo .version {
+  font-size: var(--font-xs);
+  color: var(--gray-400);
+  margin-left: auto;
+}
+.sa-sidebar.collapsed .sa-sidebar-logo { padding: 0; justify-content: center; }
+.sa-sidebar.collapsed .sa-sidebar-logo .text,
+.sa-sidebar.collapsed .sa-sidebar-logo .version { display: none; }
+
+.sa-sidebar-toggle {
+  position: absolute;
+  top: 68px;
+  right: -12px;
+  width: 24px;
+  height: 24px;
+  background: #fff;
+  border: 1px solid var(--gray-200);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 10;
+  font-size: 10px;
+  color: var(--gray-600);
+  box-shadow: var(--shadow-sm);
+  transition: transform var(--sidebar-transition);
+  padding: 0;
+  line-height: 1;
+}
+.sa-sidebar.collapsed .sa-sidebar-toggle { transform: rotate(180deg); }
+
+.sa-sidebar-menu {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--spacing-sm) 0;
+  list-style: none;
+}
+.sa-sidebar-menu .sa-menu-group {
+  padding: 18px 20px 6px;
+  font-size: var(--font-xs);
+  color: var(--gray-400);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+  overflow: hidden;
+}
+.sa-sidebar.collapsed .sa-menu-group { display: none; }
+
+.sa-sidebar-menu .sa-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 20px;
+  margin: 2px 8px;
+  border-radius: var(--radius);
+  color: var(--sidebar-text);
+  font-size: var(--font-base);
+  font-weight: 500;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  white-space: nowrap;
+  border: none;
+  background: none;
+  width: calc(100% - 16px);
+  text-align: left;
+  font-family: inherit;
+}
+.sa-sidebar-menu .sa-menu-item:hover {
+  background: var(--sidebar-hover-bg);
+  color: var(--sidebar-text-hover);
+}
+.sa-sidebar-menu .sa-menu-item.active {
+  background: var(--sidebar-active-bg);
+  color: #fff;
+  box-shadow: 0 2px 6px rgba(56,83,226,0.4);
+}
+.sa-sidebar-menu .sa-menu-item .icon {
+  font-size: 18px;
+  min-width: 20px;
+  text-align: center;
+  flex-shrink: 0;
+}
+.sa-sidebar-menu .sa-menu-item .label {
+  transition: opacity 0.2s;
+}
+.sa-sidebar-menu .sa-menu-item .badge {
+  margin-left: auto;
+  transition: all var(--transition-fast);
+}
+
+.sa-sidebar.collapsed .sa-menu-item {
+  justify-content: center;
+  padding: 12px;
+  width: calc(var(--sidebar-collapsed-w) - 16px);
+}
+.sa-sidebar.collapsed .sa-menu-item .label,
+.sa-sidebar.collapsed .sa-menu-item .badge { display: none; }
+.sa-sidebar.collapsed .sa-menu-item .icon { margin: 0; }
+
+.sa-sidebar-footer {
+  padding: 12px 16px;
+  border-top: 1px solid rgba(255,255,255,0.08);
+  flex-shrink: 0;
+}
+.sa-sidebar-footer .user-info-mini {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--sidebar-text);
+  font-size: var(--font-sm);
+  cursor: pointer;
+  padding: 8px;
+  border-radius: var(--radius);
+  transition: background var(--transition-fast);
+}
+.sa-sidebar-footer .user-info-mini:hover { background: var(--sidebar-hover-bg); }
+.sa-sidebar.collapsed .sa-sidebar-footer .user-info-mini { justify-content: center; }
+.sa-sidebar.collapsed .sa-sidebar-footer .user-name,
+.sa-sidebar.collapsed .sa-sidebar-footer .role-tag { display: none; }
+
+.sa-sidebar-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.5);
+  z-index: 199;
+}
+
+/* ===== Header (content area top bar) ===== */
+.sa-header {
+  background: #fff;
+  height: var(--header-h);
+  display: flex;
+  align-items: center;
+  padding: 0 var(--spacing-lg);
+  gap: var(--spacing);
+  border-bottom: 1px solid var(--gray-100);
+  flex-shrink: 0;
+}
+.sa-header .sa-breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--font-sm);
+  color: var(--gray-500);
+}
+.sa-header .sa-breadcrumb span { color: var(--gray-400); }
+.sa-header .sa-breadcrumb .current { color: var(--gray-800); font-weight: 500; }
+.sa-header .version { font-size: var(--font-sm); color: var(--gray-400); margin-left: auto; }
+.sa-header .storage-indicator {
+  font-size: var(--font-sm);
+  color: var(--gray-600);
+  cursor: pointer;
+  padding: 5px 12px;
+  border-radius: 20px;
+  background: var(--gray-50);
+  transition: all var(--transition);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid var(--gray-200);
+  font-weight: 500;
+}
+.sa-header .storage-indicator:hover { background: var(--gray-100); color: var(--gray-800); border-color: var(--gray-300); }
+.sa-header .storage-indicator.warn { color: var(--warning-hover); background: rgba(219,165,75,0.15); border-color: rgba(219,165,75,0.3); }
+.sa-header .storage-indicator.danger { color: var(--danger); background: rgba(236,91,86,0.12); border-color: rgba(236,91,86,0.25); animation: saPulse 1.5s infinite; }
+@keyframes saPulse { 0%,100%{opacity:1} 50%{opacity:0.55} }
+
+/* Hamburger menu button (mobile) */
+.sa-hamburger {
+  display: none;
+  background: none;
+  border: none;
+  font-size: 22px;
+  cursor: pointer;
+  color: var(--gray-700);
+  padding: 4px;
+  line-height: 1;
+}
+
+/* ===== Storage Bar ===== */
+.sa-storage-bar-wrap { margin: var(--spacing) 0; }
+.sa-storage-bar-outer { height: 6px; background: var(--gray-200); border-radius: 3px; overflow: hidden; }
+.sa-storage-bar-inner { height: 100%; border-radius: 3px; transition: width 0.5s ease, background 0.5s ease; }
+.sa-storage-bar-inner.safe { background: var(--success); }
+.sa-storage-bar-inner.warn { background: var(--warning); }
+.sa-storage-bar-inner.danger { background: var(--danger); }
+.sa-storage-detail { font-size: var(--font-sm); color: var(--gray-500); margin-top: var(--spacing-xs); display: flex; justify-content: space-between; }
+
+/* ===== Backup Type Pills ===== */
+.sa-backup-types { display: flex; gap: var(--spacing-sm); margin-bottom: var(--spacing); flex-wrap: wrap; }
+.sa-backup-type {
+  padding: 6px 16px;
+  border: 1.5px solid var(--gray-200);
+  border-radius: 20px;
+  font-size: var(--font-sm);
+  cursor: pointer;
+  transition: all var(--transition);
+  background: #fff;
+  color: var(--gray-600);
+  font-weight: 500;
+}
+.sa-backup-type:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-lightest); }
+.sa-backup-type.selected { border-color: var(--primary); background: var(--primary-light); color: var(--primary); font-weight: 600; box-shadow: 0 0 0 3px rgba(37,99,235,0.1); }
+
+
+/* ===== Content Area ===== */
+.sa-content {
+  flex: 1;
+  margin-left: var(--sidebar-w);
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  transition: margin-left var(--sidebar-transition);
+}
+.sa-sidebar.collapsed ~ .sa-content { margin-left: var(--sidebar-collapsed-w); }
+
+/* ===== Main Content ===== */
+.sa-main {
+  flex: 1;
+  padding: var(--spacing-lg) var(--spacing-lg) var(--spacing-2xl);
+  max-width: var(--max-width);
+  margin: 0 auto;
+  width: 100%;
+}
+.sa-tab-content { display: none; animation: saFadeIn 0.25s ease; }
+.sa-tab-content.active { display: block; }
+@keyframes saFadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ===== Cards ===== */
+.sa-card {
+  background: #fff;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--gray-200);
+  padding: var(--spacing-lg);
+  margin-bottom: var(--spacing-md);
+  transition: box-shadow var(--transition);
+}
+.sa-card:hover { box-shadow: var(--shadow); }
+.sa-card-header {
+  font-size: var(--font-md);
+  font-weight: 600;
+  color: var(--gray-800);
+  margin-bottom: var(--spacing-md);
+  padding-bottom: var(--spacing);
+  border-bottom: 1px solid var(--gray-100);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing);
+}
+.sa-card-header .icon { font-size: var(--font-lg); line-height: 1; }
+
+/* ===== Grid ===== */
+.sa-grid { display: grid; gap: var(--spacing-md); }
+.sa-grid-2 { grid-template-columns: repeat(2, 1fr); }
+.sa-grid-3 { grid-template-columns: repeat(3, 1fr); }
+.sa-grid-4 { grid-template-columns: repeat(4, 1fr); }
+
+/* ===== Forms ===== */
+.sa-form-group { margin-bottom: var(--spacing); }
+.sa-form-group label {
+  display: block;
+  font-size: var(--font-sm);
+  font-weight: 600;
+  color: var(--gray-700);
+  margin-bottom: 5px;
+  line-height: 1.5;
+}
+.sa-input, .sa-select, .sa-textarea {
+  width: 100%;
+  height: 36px;
+  padding: 7px 12px;
+  border: 1px solid var(--gray-300);
+  border-radius: var(--radius-sm);
+  font-size: var(--font-base);
+  color: var(--gray-800);
+  background: #fff;
+  transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+  font-family: inherit;
+  line-height: 1.5;
+}
+.sa-input:hover, .sa-select:hover, .sa-textarea:hover { border-color: var(--gray-400); }
+.sa-input:focus, .sa-select:focus, .sa-textarea:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(37,99,235,0.12), 0 1px 2px rgba(16,24,40,0.05);
+}
+.sa-input:disabled, .sa-select:disabled, .sa-textarea:disabled {
+  background: var(--gray-50);
+  color: var(--gray-400);
+  cursor: not-allowed;
+  border-color: var(--gray-200);
+}
+.sa-input::placeholder, .sa-textarea::placeholder { color: var(--gray-400); }
+.sa-select { cursor: pointer; appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; padding-right: 32px; }
+.sa-textarea { height: auto; resize: vertical; min-height: 80px; padding: 10px 12px; }
+.sa-input.small { width: 80px; text-align: center; padding: 5px 8px; height: 30px; font-size: var(--font-sm); }
+.sa-input.warn { border-color: var(--danger); background: var(--danger-lightest); }
+.sa-form-group .sa-hint { font-size: var(--font-xs); color: var(--gray-400); margin-top: 4px; }
+
+/* ===== Buttons ===== */
+.sa-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 16px;
+  border: 1px solid var(--gray-300);
+  border-radius: var(--radius-sm);
+  font-size: var(--font-sm);
+  font-weight: 500;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+  background: #fff;
+  color: var(--gray-700);
+  white-space: nowrap;
+  font-family: inherit;
+  line-height: 1;
+  user-select: none;
+}
+.sa-btn:hover { background: var(--gray-50); border-color: var(--gray-400); color: var(--gray-800); }
+.sa-btn:active { transform: scale(0.975); }
+.sa-btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+/* 主要按钮 */
+.sa-btn.primary { background: var(--primary); color: #fff; border-color: var(--primary); box-shadow: 0 1px 2px rgba(37,99,235,0.3); }
+.sa-btn.primary:hover { background: var(--primary-hover); border-color: var(--primary-hover); box-shadow: 0 2px 4px rgba(37,99,235,0.35); }
+.sa-btn.primary:active { background: var(--primary-active); border-color: var(--primary-active); }
+
+/* 成功按钮 */
+.sa-btn.success { background: var(--success); color: #fff; border-color: var(--success); box-shadow: 0 1px 2px rgba(22,163,74,0.2); }
+.sa-btn.success:hover { background: var(--success-hover); border-color: var(--success-hover); }
+
+/* 危险按钮 */
+.sa-btn.danger { background: var(--danger); color: #fff; border-color: var(--danger); box-shadow: 0 1px 2px rgba(220,38,38,0.2); }
+.sa-btn.danger:hover { background: var(--danger-hover); border-color: var(--danger-hover); }
+
+/* 警告按钮 */
+.sa-btn.warning { background: var(--warning); color: #fff; border-color: var(--warning); box-shadow: 0 1px 2px rgba(245,158,11,0.2); }
+.sa-btn.warning:hover { background: var(--warning-hover); border-color: var(--warning-hover); }
+
+/* 幽灵按钮 */
+.sa-btn.ghost { border: none; background: transparent; color: var(--gray-500); }
+.sa-btn.ghost:hover { color: var(--gray-800); background: var(--gray-100); }
+
+/* 尺寸 */
+.sa-btn.sm { height: 28px; padding: 0 10px; font-size: var(--font-xs); border-radius: var(--radius-xs); }
+.sa-btn.lg { height: 44px; padding: 0 24px; font-size: var(--font-md); border-radius: var(--radius); }
+
+/* 禁用 */
+.sa-btn:disabled { opacity: 0.45; cursor: not-allowed; pointer-events: none; }
+
+/* Loading 态 */
+.sa-btn.loading { position: relative; color: transparent !important; pointer-events: none; }
+.sa-btn.loading::after {
+  content: '';
+  position: absolute;
+  width: 16px; height: 16px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: saSpin 0.6s linear infinite;
+}
+@keyframes saSpin { to { transform: rotate(360deg); } }
+
+/* ===== Tables ===== */
+.sa-table-wrap {
+  overflow-x: auto;
+  margin: 0 -8px;
+  padding: 0 8px;
+}
+.sa-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: var(--font-sm);
+}
+.sa-table thead { position: sticky; top: 0; z-index: 5; }
+.sa-table th {
+  background: var(--gray-50);
+  padding: 10px 16px;
+  text-align: left;
+  font-weight: 600;
+  font-size: var(--font-xs);
+  color: var(--gray-500);
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  border-bottom: 2px solid var(--gray-200);
+  white-space: nowrap;
+  line-height: 1.4;
+}
+.sa-table td {
+  padding: 11px 16px;
+  border-bottom: 1px solid var(--gray-100);
+  vertical-align: middle;
+  color: var(--gray-700);
+  line-height: 1.5;
+}
+.sa-table tbody tr { transition: background var(--transition-fast); }
+.sa-table tbody tr:nth-child(even) { background: var(--gray-25); }
+.sa-table tbody tr:hover td { background: var(--primary-lightest); }
+.sa-table .text-right { text-align: right; font-variant-numeric: tabular-nums; }
+.sa-table .text-center { text-align: center; }
+
+/* ===== Tags / Badges ===== */
+.sa-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 10px;
+  border-radius: 12px;
+  font-size: var(--font-xs);
+  font-weight: 500;
+  line-height: 1.6;
+  white-space: nowrap;
+}
+.sa-tag.blue { background: var(--primary-light); color: var(--primary); }
+.sa-tag.green { background: var(--success-light); color: var(--success); }
+.sa-tag.yellow { background: var(--warning-light); color: #92400e; }
+.sa-tag.red { background: var(--danger-light); color: var(--danger); }
+.sa-tag.gray { background: var(--gray-100); color: var(--gray-600); }
+.sa-tag.info { background: var(--info-light); color: var(--info); }
+
+/* ===== Profit Display ===== */
+.sa-profit-positive { color: var(--success); font-weight: 700; }
+.sa-profit-negative { color: var(--danger); font-weight: 700; }
+.sa-profit-warning { color: var(--warning); font-weight: 700; }
+
+/* ===== Summary / KPI Cards ===== */
+.sa-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: var(--spacing);
+  margin-bottom: var(--spacing-md);
+}
+.sa-summary-card {
+  background: #fff;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-xs);
+  border: 1px solid var(--gray-100);
+  padding: var(--spacing-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+  transition: box-shadow var(--transition);
+}
+.sa-summary-card:hover { box-shadow: var(--shadow-sm); }
+.sa-summary-card .label { font-size: var(--font-xs); color: var(--gray-500); font-weight: 500; text-transform: uppercase; letter-spacing: 0.3px; }
+.sa-summary-card .value { font-size: var(--font-xl); font-weight: 700; color: var(--gray-800); line-height: 1.2; font-variant-numeric: tabular-nums; }
+.sa-summary-card .unit { font-size: var(--font-sm); font-weight: 400; color: var(--gray-400); }
+.sa-summary-card .icon-wrap {
+  width: 40px; height: 40px;
+  border-radius: var(--radius-md);
+  display: flex; align-items: center; justify-content: center;
+  font-size: var(--font-lg);
+  margin-bottom: var(--spacing-xs);
+}
+.sa-summary-card .icon-wrap.blue { background: var(--primary-light); color: var(--primary); }
+.sa-summary-card .icon-wrap.green { background: var(--success-light); color: var(--success); }
+.sa-summary-card .icon-wrap.yellow { background: var(--warning-light); color: var(--warning); }
+.sa-summary-card .icon-wrap.red { background: var(--danger-light); color: var(--danger); }
+
+/* 强调条样式 — 左侧带色条 */
+.sa-summary-card.accent {
+  border-left: 4px solid var(--primary);
+  padding-left: calc(var(--spacing-md) - 3px);
+}
+
+/* ===== Modal ===== */
+.sa-modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.55);
+  z-index: 1000;
+  align-items: center;
+  justify-content: center;
+  padding: var(--spacing-lg);
+  backdrop-filter: blur(2px);
+}
+.sa-modal-overlay.open { display: flex; }
+.sa-modal {
+  background: #fff;
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xl);
+  width: 100%;
+  max-height: 85vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  animation: saSlideIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes saSlideIn {
+  from { opacity: 0; transform: translateY(-24px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.sa-modal.sm { max-width: 420px; }
+.sa-modal.md { max-width: 640px; }
+.sa-modal.lg { max-width: 900px; }
+.sa-modal-header {
+  padding: var(--spacing-md) var(--spacing-lg);
+  border-bottom: 1px solid var(--gray-200);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-weight: 600;
+  font-size: var(--font-md);
+  background: #fff;
+  flex-shrink: 0;
+}
+.sa-modal-body {
+  padding: var(--spacing-lg);
+  overflow-y: auto;
+  flex: 1;
+}
+.sa-modal-footer {
+  padding: var(--spacing) var(--spacing-lg);
+  border-top: 1px solid var(--gray-100);
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--spacing-sm);
+  background: var(--gray-25);
+  flex-shrink: 0;
+}
+
+/* ===== Toast ===== */
+.sa-toast-container {
+  position: fixed;
+  top: 68px;
+  right: var(--spacing-lg);
+  z-index: 2000;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+  pointer-events: none;
+}
+.sa-toast {
+  padding: 12px 20px;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  font-size: var(--font-sm);
+  font-weight: 500;
+  animation: saToastIn 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  max-width: 420px;
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  pointer-events: auto;
+  line-height: 1.5;
+}
+@keyframes saToastIn {
+  from { opacity: 0; transform: translateX(80px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+.sa-toast.success { background: var(--success); color: #fff; }
+.sa-toast.error { background: var(--danger); color: #fff; }
+.sa-toast.warning { background: var(--warning); color: #fff; }
+.sa-toast.info { background: var(--gray-800); color: #fff; }
+
+/* ===== Empty State ===== */
+.sa-empty {
+  text-align: center;
+  padding: 48px 24px;
+  color: var(--gray-400);
+}
+.sa-empty .icon { font-size: 52px; margin-bottom: var(--spacing-md); opacity: 0.7; display: block; }
+.sa-empty .text { font-size: var(--font-base); color: var(--gray-400); }
+
+/* ===== Divider ===== */
+.sa-divider {
+  border: none;
+  border-top: 1px solid var(--gray-200);
+  margin: var(--spacing-md) 0;
+}
+
+/* ===== Skeleton Loading ===== */
+.sa-skeleton {
+  background: linear-gradient(90deg, var(--gray-100) 25%, var(--gray-50) 50%, var(--gray-100) 75%);
+  background-size: 200% 100%;
+  animation: saShimmer 1.5s ease-in-out infinite;
+  border-radius: var(--radius-sm);
+  min-height: 16px;
+}
+@keyframes saShimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
+/* ===== Tooltip ===== */
+.sa-tooltip {
+  position: relative;
+}
+.sa-tooltip::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--gray-900);
+  color: #fff;
+  padding: 5px 10px;
+  border-radius: var(--radius-sm);
+  font-size: var(--font-xs);
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--transition-fast);
+}
+.sa-tooltip:hover::after { opacity: 1; }
+
+/* ===== Filter Bar ===== */
+.sa-filter-bar {
+  display: flex;
+  gap: var(--spacing-sm);
+  flex-wrap: wrap;
+  align-items: center;
+  margin-bottom: var(--spacing-md);
+}
+.sa-filter-bar .sa-input,
+.sa-filter-bar .sa-select { width: auto; min-width: 150px; }
+
+/* ===== Chat Input ===== */
+.sa-chat-input-wrap {
+  display: flex;
+  gap: var(--spacing-sm);
+  align-items: flex-end;
+}
+.sa-chat-input-wrap .sa-textarea { flex: 1; min-height: 56px; }
+.sa-chat-input-wrap .sa-btn { height: 56px; flex-shrink: 0; }
+
+/* ===== Quote Compare Cards ===== */
+.sa-compare-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--spacing-md);
+}
+.sa-compare-card {
+  border: 2px solid var(--gray-200);
+  border-radius: var(--radius-md);
+  padding: var(--spacing-md);
+  background: #fff;
+}
+.sa-compare-card.base { border-color: var(--primary-light); background: var(--primary-lightest); }
+.sa-compare-card.adjusted { border-color: var(--warning-light); background: var(--warning-lightest); }
+.sa-compare-card h4 { margin-bottom: var(--spacing-sm); font-size: var(--font-base); font-weight: 600; }
+
+/* ===== Rule Item ===== */
+.sa-rule-item {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  padding: 10px 14px;
+  background: var(--gray-50);
+  border-radius: var(--radius);
+  margin-bottom: var(--spacing-sm);
+  flex-wrap: wrap;
+  border: 1px solid var(--gray-100);
+}
+.sa-rule-item .sep { color: var(--gray-300); font-size: var(--font-sm); user-select: none; }
+
+/* ===== Project Card ===== */
+.sa-project-card {
+  background: #fff;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-xs);
+  border: 1px solid var(--gray-200);
+  padding: var(--spacing-md) var(--spacing-lg);
+  margin-bottom: var(--spacing);
+  cursor: pointer;
+  transition: all var(--transition);
+  border-left: 4px solid transparent;
+}
+.sa-project-card:hover {
+  box-shadow: var(--shadow);
+  transform: translateY(-2px);
+  border-left-color: var(--primary);
+}
+.sa-project-card .top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: var(--spacing-sm); }
+.sa-project-card .name { font-size: var(--font-md); font-weight: 600; color: var(--gray-800); }
+.sa-project-card .meta { font-size: var(--font-sm); color: var(--gray-500); display: flex; gap: var(--spacing-md); flex-wrap: wrap; margin-top: 2px; }
+.sa-project-card .stats { display: flex; gap: var(--spacing-lg); font-size: var(--font-sm); margin-top: var(--spacing-sm); padding-top: var(--spacing-sm); border-top: 1px solid var(--gray-100); }
+.sa-project-card .stats strong { font-size: var(--font-md); font-weight: 700; }
+
+/* ===== Spacing Utilities ===== */
+.sa-mt-sm { margin-top: var(--spacing-sm); }
+.sa-mt { margin-top: var(--spacing); }
+.sa-mt-md { margin-top: var(--spacing-md); }
+.sa-mb-sm { margin-bottom: var(--spacing-sm); }
+.sa-mb { margin-bottom: var(--spacing); }
+.sa-mb-md { margin-bottom: var(--spacing-md); }
+.sa-mt-0 { margin-top: 0; }
+.sa-mb-0 { margin-bottom: 0; }
+.sa-text-xs { font-size: var(--font-xs); }
+.sa-text-sm { font-size: var(--font-sm); }
+.sa-text-muted { color: var(--gray-500); }
+.sa-text-primary { color: var(--primary); }
+
+/* ===== Parsed Chat Items ===== */
+.sa-parsed-item {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  padding: 9px 14px;
+  background: var(--success-lightest);
+  border: 1px solid var(--success-light);
+  border-radius: var(--radius);
+  margin-bottom: 6px;
+  font-size: var(--font-sm);
+}
+.sa-parsed-item.unmatched {
+  background: var(--warning-lightest);
+  border-color: var(--warning-light);
+}
+
+/* ===========================================================
+   Print Styles
+   =========================================================== */
+@media print {
+  body { background: #fff; color: #000; font-size: 12px; }
+  .sa-sidebar, .sa-header, .sa-btn, .sa-filter-bar, .sa-chat-input-wrap,
+  .sa-modal-overlay, .sa-toast-container, .no-print,
+  .sa-storage-bar-wrap, .sa-backup-types, .sa-hamburger,
+  .sa-sidebar-toggle, .sa-sidebar-overlay { display: none !important; }
+  .sa-content { margin-left: 0 !important; }
+  .sa-main { max-width: 100%; padding: 0; margin: 0; }
+  .sa-card { box-shadow: none; border: 1px solid #ccc; break-inside: avoid; margin-bottom: 8px; padding: 12px; }
+  .sa-tab-content { display: block !important; page-break-before: always; }
+  .sa-tab-content:first-child { page-break-before: auto; }
+  .sa-table th { background: #eee; border-bottom: 2px solid #999; }
+  .sa-table td { border-bottom: 1px solid #ddd; }
+  .sa-table tbody tr:nth-child(even) { background: #fafafa; }
+  .sa-summary-card { box-shadow: none; border: 1px solid #ccc; }
+  .sa-project-card { box-shadow: none; border: 1px solid #ddd; }
+}
+
+/* ===========================================================
+   Responsive
+   =========================================================== */
+@media (max-width: 1024px) {
+  .sa-grid-4 { grid-template-columns: repeat(2, 1fr); }
+  .sa-modal.lg { max-width: 95vw; }
+  /* Sidebar: auto-collapse to icon-only */
+  .sa-sidebar { width: var(--sidebar-collapsed-w); }
+  .sa-sidebar .sa-menu-item .label,
+  .sa-sidebar .sa-menu-item .badge,
+  .sa-sidebar .sa-sidebar-logo .text,
+  .sa-sidebar .sa-sidebar-logo .version,
+  .sa-sidebar .sa-menu-group { display: none; }
+  .sa-sidebar .sa-menu-item { justify-content: center; padding: 12px; width: calc(var(--sidebar-collapsed-w) - 16px); }
+  .sa-sidebar .sa-sidebar-logo { padding: 0; justify-content: center; }
+  .sa-sidebar .sa-menu-item .icon { margin: 0; }
+  .sa-sidebar .sa-sidebar-footer .user-name,
+  .sa-sidebar .sa-sidebar-footer .role-tag { display: none; }
+  .sa-sidebar .sa-sidebar-footer .user-info-mini { justify-content: center; }
+  .sa-content { margin-left: var(--sidebar-collapsed-w); }
+  .sa-sidebar-toggle { display: none; }
+}
+
+@media (max-width: 768px) {
+  .sa-grid-2, .sa-grid-3, .sa-grid-4 { grid-template-columns: 1fr; }
+  .sa-compare-grid { grid-template-columns: 1fr; }
+  .sa-filter-bar { flex-direction: column; align-items: stretch; }
+  .sa-filter-bar .sa-input,
+  .sa-filter-bar .sa-select { width: 100%; min-width: auto; }
+  .sa-main { padding: var(--spacing); }
+  .sa-header { padding: 0 var(--spacing); }
+  .sa-header .version { display: none; }
+  .sa-modal { margin: var(--spacing); max-height: 90vh; border-radius: var(--radius); }
+  .sa-summary-grid { grid-template-columns: repeat(2, 1fr); }
+  .sa-card { padding: var(--spacing); }
+  .sa-card-header { font-size: var(--font-base); }
+  .sa-toast-container { right: var(--spacing-sm); left: var(--spacing-sm); }
+  .sa-toast { max-width: 100%; }
+  /* Sidebar: slide off-screen, hamburger menu */
+  .sa-sidebar {
+    left: calc(-1 * var(--sidebar-w));
+    width: var(--sidebar-w);
+    transition: left var(--sidebar-transition);
+  }
+  .sa-sidebar.open { left: 0; }
+  .sa-sidebar.open .sa-menu-item { justify-content: flex-start; padding: 12px 20px; width: calc(100% - 16px); }
+  .sa-sidebar.open .sa-menu-item .label,
+  .sa-sidebar.open .sa-menu-item .badge { display: initial; }
+  .sa-sidebar.open .sa-menu-item .icon { margin: 0; }
+  .sa-sidebar.open .sa-menu-group { display: block; }
+  .sa-sidebar.open .sa-sidebar-logo { padding: 0 20px; justify-content: flex-start; }
+  .sa-sidebar.open .sa-sidebar-logo .text,
+  .sa-sidebar.open .sa-sidebar-logo .version { display: initial; }
+  .sa-sidebar.open .sa-sidebar-footer .user-name,
+  .sa-sidebar.open .sa-sidebar-footer .role-tag { display: initial; }
+  .sa-sidebar.open .sa-sidebar-footer .user-info-mini { justify-content: flex-start; }
+  .sa-content { margin-left: 0 !important; }
+  .sa-sidebar-toggle { display: none; }
+  .sa-hamburger { display: block; }
+  /* Sidebar overlay when open on mobile */
+  .sa-sidebar.open ~ .sa-sidebar-overlay { display: block; }
+}
+
+@media (max-width: 480px) {
+  .sa-summary-grid { grid-template-columns: 1fr; }
+  .sa-header .storage-indicator { font-size: 10px; padding: 4px 8px; }
+  .sa-table th, .sa-table td { padding: 8px 10px; font-size: var(--font-xs); }
+  .sa-chat-input-wrap { flex-direction: column; }
+  .sa-chat-input-wrap .sa-btn { width: 100%; height: 40px; }
+  .sa-project-card .stats { flex-wrap: wrap; gap: var(--spacing-sm); }
+}
+
+/* ===== Login Screen ===== */
+.sa-login-overlay {
+  position: fixed; inset: 0; z-index: 9999;
+  background: linear-gradient(135deg, #f0f4ff 0%, #d9e0ef 40%, #b8c5e0 100%);
+  display: flex; align-items: center; justify-content: center;
+}
+.sa-login-card {
+  background: #fff; border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xl); padding: 0; overflow: hidden;
+  width: 380px; max-width: 90vw; animation: saSlideIn 0.3s ease;
+}
+.sa-login-banner {
+  padding: 24px 32px 16px; text-align: center; color: #fff;
+}
+.sa-login-banner.admin { background: linear-gradient(135deg, #1e3a8a, #3b82f6); }
+.sa-login-banner.sales { background: linear-gradient(135deg, #059669, #10b981); }
+.sa-login-body { padding: 24px 32px 32px; }
+.sa-login-card .logo-area {
+  text-align: center; margin-bottom: var(--spacing-lg);
+}
+.sa-login-card .logo-area .icon { font-size: 40px; display: block; margin-bottom: var(--spacing-sm); }
+.sa-login-card .logo-area .title {
+  font-size: var(--font-lg); font-weight: 700; color: var(--gray-800);
+}
+.sa-login-card .logo-area .title span { color: var(--primary); }
+.sa-login-card .logo-area .sub { font-size: var(--font-sm); color: var(--gray-400); margin-top: 4px; }
+.sa-login-card .sa-form-group { margin-bottom: var(--spacing-md); }
+.sa-login-card .sa-form-group label { font-weight: 600; color: var(--gray-700); }
+.sa-login-card .sa-btn { width: 100%; height: 42px; font-size: var(--font-base); margin-top: var(--spacing-sm); }
+.sa-login-error { color: var(--danger); font-size: var(--font-sm); text-align: center; min-height: 20px; margin-top: var(--spacing-sm); }
+
+/* ===== Header User Info ===== */
+.sa-header .user-info {
+  display: inline-flex; align-items: center; gap: 8px; margin-left: auto;
+  font-size: var(--font-sm); color: var(--gray-600);
+}
+.sa-header .user-info .role-tag {
+  font-size: 10px; padding: 1px 8px; border-radius: 10px;
+  font-weight: 600; text-transform: uppercase;
+}
+.sa-header .user-info .role-tag.admin { background: var(--primary-light); color: var(--primary); }
+.sa-header .user-info .role-tag.manager { background: var(--success-light); color: var(--success); }
+.sa-header .user-info .role-tag.sales { background: var(--gray-100); color: var(--gray-600); }
+
+/* ===== Permission-controlled visibility ===== */
+.sa-can-edit-products,
+.sa-can-manage-users,
+.sa-can-view-all-projects { display: none; }
+/* Sidebar menu items with permission classes */
+.sa-sidebar-menu .sa-menu-item.sa-can-edit-products,
+.sa-sidebar-menu .sa-menu-item.sa-can-manage-users,
+.sa-sidebar-menu .sa-menu-item.sa-can-view-all-projects { display: none; }
+.sa-role-admin .sa-sidebar-menu .sa-menu-item.sa-can-edit-products,
+.sa-role-admin .sa-sidebar-menu .sa-menu-item.sa-can-manage-users,
+.sa-role-admin .sa-sidebar-menu .sa-menu-item.sa-can-view-all-projects,
+.sa-role-manager .sa-sidebar-menu .sa-menu-item.sa-can-view-all-projects { display: flex; }
+.sa-role-admin .sa-can-edit-products,
+.sa-role-admin .sa-can-manage-users,
+.sa-role-admin .sa-can-view-all-projects,
+.sa-role-manager .sa-can-view-all-projects { display: initial; }
+/* Buttons with permission classes need inline-flex */
+.sa-role-admin .sa-can-edit-products.sa-btn,
+.sa-role-admin .sa-can-manage-users.sa-btn,
+.sa-role-manager .sa-can-edit-products.sa-btn { display: inline-flex; }
+</style>
+</head>
+<body>
+
+<!-- ===================== 登录界面 ===================== -->
+<div class="sa-login-overlay" id="loginOverlay">
+  <div class="sa-login-card">
+    <div class="sa-login-banner admin">
+      <div style="font-size:36px;margin-bottom:4px;">🔧</div>
+      <div style="font-size:20px;font-weight:700;">辛孚科技 · 管理端</div>
+      <div style="font-size:13px;opacity:0.85;margin-top:4px;">商品中心 · 数据维护 · 系统配置</div>
+    </div>
+    <div class="sa-login-body">
+      <div class="sa-form-group">
+        <label>用户名</label>
+        <input class="sa-input" id="loginUsername" placeholder="请输入用户名" autocomplete="off">
+      </div>
+      <div class="sa-form-group">
+        <label>密码</label>
+        <input class="sa-input" id="loginPassword" type="password" placeholder="请输入密码">
+      </div>
+      <button class="sa-btn primary" id="loginBtn" onclick="SalesAgent.Auth.login()">🔐 登 录</button>
+      <div class="sa-login-error" id="loginError"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Layout Wrapper -->
+<div class="sa-layout" id="saLayout">
+
+  <!-- Sidebar -->
+  <aside class="sa-sidebar" id="saSidebar">
+    <div class="sa-sidebar-logo">
+      <img class="icon" src="logo.svg" alt="logo" style="width:28px;height:27px;">
+      <span class="text">辛孚科技<span>管理端</span></span>
+      <span class="version">v3.0</span>
+    </div>
+    <button class="sa-sidebar-toggle" id="sidebarToggle" title="折叠侧边栏">◀</button>
+    <ul class="sa-sidebar-menu">
+      <li class="sa-menu-group">导航菜单</li>
+      <li><button class="sa-menu-item active" data-tab="products"><span class="icon">📦</span><span class="label">商品中心</span></button></li>
+      <li><button class="sa-menu-item" data-tab="records"><span class="icon">📋</span><span class="label">项目记录</span></button></li>
+    </ul>
+    <div class="sa-sidebar-footer">
+      <div class="user-info-mini" id="sidebarUserInfo" style="display:none;">
+        <span style="font-size:16px;">👤</span>
+        <span class="user-name" id="sidebarUserName"></span>
+        <span class="role-tag" id="sidebarUserRole"></span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Sidebar overlay for mobile -->
+  <div class="sa-sidebar-overlay" id="sidebarOverlay"></div>
+
+  <!-- Content Wrapper -->
+  <div class="sa-content" id="saContent">
+
+    <!-- Header -->
+    <header class="sa-header">
+      <button class="sa-hamburger" id="hamburgerBtn" title="菜单">☰</button>
+      <div class="sa-breadcrumb">
+        <span>🏠</span> <span>/</span>
+        <span class="current" id="breadcrumbCurrent">商品中心</span>
+      </div>
+      <span class="storage-indicator" id="storageIndicator" title="存储空间使用情况" onclick="SalesAgent.DataManager.openPanel()">💾 <span id="storagePercent">0%</span></span>
+      <button class="sa-btn sm primary sa-can-edit-products" onclick="SalesAgent.DataManager.quickBackup()">📥 一键备份</button>
+      <span class="user-info" id="userInfoDisplay" style="display:none;">
+        👤 <span id="userDisplayName"></span>
+        <span class="role-tag" id="userRoleTag"></span>
+        <button class="sa-btn sm ghost" onclick="SalesAgent.Auth.logout()" title="退出登录">🚪</button>
+      </span>
+    </header>
+
+    <!-- Main Content -->
+    <main class="sa-main">
+
+  <!-- ===================== 审批中心 ===================== -->
+  <div id="approvalCenter" style="margin-bottom:16px;">
+    <div class="sa-card" style="border-left:4px solid var(--warning);margin-bottom:0;">
+      <div class="sa-card-header" style="background:var(--warning-lightest);margin:-24px -24px 16px;padding:16px 24px;border-radius:10px 10px 0 0;border-bottom:1px solid var(--warning-light);">
+        <span class="icon">✅</span>审批中心
+        <span class="sa-tag yellow" id="pendingCount" style="display:none;"></span>
+      </div>
+      <div id="approvalList">
+        <div class="sa-empty"><div class="icon">🎉</div><div class="text">暂无待审批项目</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== TAB: 商品中心 ===================== -->
+  <div class="sa-tab-content active" id="tab-products">
+
+    <!-- 产品库 -->
+    <div class="sa-card">
+      <div class="sa-card-header">
+        <span class="icon">📦</span>产品库
+        <div style="display:flex;gap:8px;">
+          <button class="sa-btn sm sa-can-edit-products" onclick="SalesAgent.ProductCenter.openAddModal()">＋ 新增产品</button>
+          <button class="sa-btn sm sa-can-edit-products" onclick="SalesAgent.ProductCenter.downloadTemplate()">📥 下载模板</button>
+          <button class="sa-btn sm sa-can-edit-products" onclick="document.getElementById('excelFileInput').click()">📤 批量导入</button>
+          <input type="file" id="excelFileInput" accept=".xlsx,.xls" style="display:none;" onchange="SalesAgent.ProductCenter.handleExcelImport(event)">
+          <button class="sa-btn sm" onclick="SalesAgent.ProductCenter.exportProducts()">💾 导出</button>
+        </div>
+      </div>
+      <div class="sa-filter-bar">
+        <input class="sa-input" id="productSearch" placeholder="🔍 搜索产品..." oninput="SalesAgent.ProductCenter.renderProductTable()">
+        <select class="sa-select" id="productCatFilter" onchange="SalesAgent.ProductCenter.renderProductTable()">
+          <option value="">全部分类</option>
+          <option value="软件产品">软件产品</option>
+          <option value="硬件产品">硬件产品</option>
+          <option value="服务">服务</option>
+          <option value="人员差旅">人员差旅</option>
+        </select>
+        <select class="sa-select" id="productSubFilter" onchange="SalesAgent.ProductCenter.renderProductTable()">
+          <option value="">全部子类</option>
+        </select>
+      </div>
+      <div class="sa-table-wrap">
+        <table class="sa-table" id="productCenterTable">
+          <thead>
+            <tr>
+              <th>产品名称</th><th>分类</th><th>子类</th><th>单位</th>
+              <th>成本价</th><th>标准报价</th><th>税率</th>
+              <th>折扣范围</th><th>实施周期(天)</th><th style="width:100px;">操作</th>
+            </tr>
+          </thead>
+          <tbody id="productCenterBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- 人员成本 & 差旅 & 规则 -->
+    <div class="sa-grid sa-grid-2">
+      <div class="sa-card">
+        <div class="sa-card-header">
+          <span class="icon">👷</span>人员成本默认配置
+          <button class="sa-btn sm" onclick="SalesAgent.ProductCenter.addPersonnelType()">＋ 新增类型</button>
+        </div>
+        <div class="sa-table-wrap">
+          <table class="sa-table" id="personnelConfigTable">
+            <thead><tr><th>工程师类型</th><th>默认单价(元/天)</th><th style="width:50px;"></th></tr></thead>
+            <tbody id="personnelConfigBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="sa-card">
+        <div class="sa-card-header"><span class="icon">✈️</span>差旅默认配置</div>
+        <div class="sa-grid sa-grid-2">
+          <div class="sa-form-group"><label>住宿单价(元/天)</label><input class="sa-input" id="dftHotelRate" type="number" value="200" onchange="SalesAgent.ProductCenter.saveTravelConfig()"></div>
+          <div class="sa-form-group"><label>往返单价(元/次)</label><input class="sa-input" id="dftRoundTripRate" type="number" value="1500" onchange="SalesAgent.ProductCenter.saveTravelConfig()"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 数量规则管理 -->
+    <div class="sa-card">
+      <div class="sa-card-header">
+        <span class="icon">🔗</span>产品数量关联规则
+        <button class="sa-btn sm" onclick="SalesAgent.ProductCenter.openRuleModal()">＋ 新增规则</button>
+      </div>
+      <div id="rulesList"></div>
+    </div>
+
+    <!-- 采购价格追踪 -->
+    <div class="sa-card sa-can-edit-products" id="purchaseTracker">
+      <div class="sa-card-header">
+        <span class="icon">📊</span>采购价格追踪
+        <div style="display:flex;gap:8px;">
+          <button class="sa-btn sm" onclick="SalesAgent.PurchaseTracker.showAddForm()">＋ 录入采购</button>
+          <button class="sa-btn sm primary" onclick="SalesAgent.PurchaseTracker.loadSuggestions()">🔍 查看建议</button>
+        </div>
+      </div>
+      <!-- 录入表单 -->
+      <div id="purchaseAddForm" style="display:none;margin-bottom:16px;padding:14px;background:var(--gray-25);border-radius:var(--radius);border:1px solid var(--gray-100);">
+        <div class="sa-grid sa-grid-3">
+          <div class="sa-form-group"><label>产品名称 *</label><input class="sa-input" id="ppProductName" placeholder="输入产品名"></div>
+          <div class="sa-form-group"><label>采购单价(元) *</label><input class="sa-input" id="ppUnitPrice" type="number" step="0.01"></div>
+          <div class="sa-form-group"><label>采购日期</label><input class="sa-input" id="ppDate" type="date"></div>
+          <div class="sa-form-group"><label>数量</label><input class="sa-input" id="ppQuantity" type="number" value="1" min="1"></div>
+          <div class="sa-form-group"><label>供应商</label><input class="sa-input" id="ppSupplier" placeholder="（选填）"></div>
+        </div>
+        <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px;">
+          <button class="sa-btn primary sm" onclick="SalesAgent.PurchaseTracker.saveRecord()">💾 保存</button>
+          <button class="sa-btn sm" onclick="document.getElementById('purchaseAddForm').style.display='none'">取消</button>
+        </div>
+      </div>
+      <!-- 建议列表 -->
+      <div id="purchaseSuggestions" style="display:none;"></div>
+      <!-- 最近记录 -->
+      <div id="purchaseRecords" style="font-size:var(--font-sm);color:var(--gray-500);">点击"查看建议"加载价格对比</div>
+    </div>
+
+    <!-- 数据管理 -->
+    <div class="sa-card" id="dataManagementCard">
+      <div class="sa-card-header">
+        <span class="icon">🛡️</span>数据管理
+        <span style="font-size:12px;color:var(--gray-500);" id="storageSummary">加载中...</span>
+      </div>
+      <div class="sa-storage-bar-wrap">
+        <div class="sa-storage-bar-outer"><div class="sa-storage-bar-inner safe" id="storageBar" style="width:0%"></div></div>
+        <div class="sa-storage-detail"><span id="storageUsed">0 KB</span><span id="storageLimit">上限 ~5MB</span></div>
+      </div>
+      <div style="display:flex;gap:var(--spacing-md);flex-wrap:wrap;margin-top:12px;">
+        <div style="display:flex;gap:8px;padding:12px 16px;background:var(--success-lightest);border-radius:var(--radius);border:1px solid var(--success-light);">
+          <span style="font-size:var(--font-sm);font-weight:600;color:var(--success);display:flex;align-items:center;">📦 备份导出</span>
+          <button class="sa-btn success sm" onclick="SalesAgent.DataManager.fullBackup()">📥 全量备份</button>
+          <button class="sa-btn sm" onclick="SalesAgent.DataManager.selectiveBackup()">📤 选择性备份</button>
+        </div>
+        <div style="display:flex;gap:8px;padding:12px 16px;background:var(--danger-lightest);border-radius:var(--radius);border:1px solid var(--danger-light);">
+          <span style="font-size:var(--font-sm);font-weight:600;color:var(--danger);display:flex;align-items:center;">⚠️ 危险操作</span>
+          <button class="sa-btn warning sm sa-can-manage-users" onclick="SalesAgent.DataManager.openRestorePanel()">📥 数据恢复</button>
+          <button class="sa-btn danger sm sa-can-manage-users" onclick="SalesAgent.DataManager.clearAll()">🗑️ 清空所有数据</button>
+        </div>
+      </div>
+      <div style="font-size:12px;color:var(--gray-400);margin-top:8px;">
+        💡 备份文件为 JSON 格式，可跨设备恢复。建议定期备份以防数据丢失。
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== TAB: 项目记录 ===================== -->
+  <div class="sa-tab-content" id="tab-records">
+    <div class="sa-card">
+      <div class="sa-card-header"><span class="icon">🔍</span>筛选与搜索</div>
+      <div class="sa-filter-bar" id="recordsFilterBar">
+        <input class="sa-input" id="filterKeyword" placeholder="🔍 搜索项目/客户...">
+        <select class="sa-select" id="filterRegion"><option value="">全部地区</option></select>
+        <select class="sa-select" id="filterCustomer"><option value="">全部客户</option></select>
+        <select class="sa-select" id="filterSalesperson"><option value="">全部销售</option></select>
+        <select class="sa-select" id="filterTime"><option value="">全部时间</option><option value="Q1">Q1</option><option value="Q2">Q2</option><option value="Q3">Q3</option><option value="Q4">Q4</option></select>
+        <select class="sa-select" id="filterStatus"><option value="">全部状态</option><option value="意向">意向</option><option value="报价中">报价中</option><option value="谈判中">谈判中</option><option value="已签约">已签约</option><option value="已丢单">已丢单</option></select>
+        <label class="sa-can-view-all-projects" style="display:inline-flex;align-items:center;gap:4px;font-size:var(--font-sm);color:var(--gray-600);cursor:pointer;white-space:nowrap;">
+          <input type="checkbox" id="filterMyProjects" onchange="SalesAgent.ProjectRecords.render()"> 仅看我的
+        </label>
+        <button class="sa-btn sm ghost" onclick="SalesAgent.ProjectRecords.clearFilters()">✕ 清除</button>
+      </div>
+    </div>
+    <div id="projectRecordsList">
+      <div class="sa-empty"><div class="icon">📭</div><div class="text">暂无项目记录</div></div>
+    </div>
+  </div>
+
+
+</main>
+
+  </div><!-- /.sa-content -->
+</div><!-- /.sa-layout -->
+
+<!-- ===================== MODALS ===================== -->
+
+<!-- 新增/编辑产品 -->
+<div class="sa-modal-overlay" id="modalProduct">
+  <div class="sa-modal md" id="modalProductInner">
+    <div class="sa-modal-header"><span id="modalProductTitle">新增产品</span><button class="sa-btn ghost sm" onclick="SalesAgent.UI.closeModal('modalProduct')">✕</button></div>
+    <div class="sa-modal-body">
+      <input type="hidden" id="mpId">
+      <div class="sa-grid sa-grid-2">
+        <div class="sa-form-group"><label>产品名称 *</label><input class="sa-input" id="mpName"></div>
+        <div class="sa-form-group"><label>分类 *</label><select class="sa-select" id="mpCategory"><option value="">请选择</option><option value="软件产品">软件产品</option><option value="硬件产品">硬件产品</option><option value="服务">服务</option><option value="人员差旅">人员差旅</option></select></div>
+        <div class="sa-form-group"><label>子类</label><select class="sa-select" id="mpSubCategory"><option value="">请选择</option></select></div>
+        <div class="sa-form-group"><label>单位</label><input class="sa-input" id="mpUnit" placeholder="套/台/股/米/人天"></div>
+        <div class="sa-form-group"><label>成本价（元）*</label><input class="sa-input" id="mpCostPrice" type="number" step="0.01"></div>
+        <div class="sa-form-group"><label>标准报价（元）*</label><input class="sa-input" id="mpStandardPrice" type="number" step="0.01"></div>
+        <div class="sa-form-group"><label>税率</label><select class="sa-select" id="mpTaxRate"><option value="0.06">6%</option><option value="0.13">13%</option></select></div>
+        <div class="sa-form-group"><label>最低折扣(%)</label><input class="sa-input" id="mpDiscountMin" type="number" value="80" min="0" max="100"></div>
+        <div class="sa-form-group"><label>最高折扣(%)</label><input class="sa-input" id="mpDiscountMax" type="number" value="100" min="0" max="200"></div>
+        <div class="sa-form-group"><label>审批阈值折扣(%)</label><input class="sa-input" id="mpApprovalThreshold" type="number" value="85" min="0" max="100"></div>
+        <div class="sa-form-group"><label>实施周期(天)</label><input class="sa-input" id="mpImplDays" type="number" value="0" min="0"></div>
+      </div>
+      <!-- 阶梯计价 -->
+      <div style="margin-top:12px;">
+        <label style="font-weight:500;font-size:13px;">📊 阶梯计价（可选，用于服务类）</label>
+        <div id="mpTieredPricing"></div>
+        <button class="sa-btn sm" onclick="SalesAgent.ProductCenter.addTierRow()" style="margin-top:6px;">＋ 添加阶梯</button>
+      </div>
+    </div>
+    <div class="sa-modal-footer">
+      <button class="sa-btn" onclick="SalesAgent.UI.closeModal('modalProduct')">取消</button>
+      <button class="sa-btn primary" onclick="SalesAgent.ProductCenter.saveProduct()">💾 保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- 数量规则弹窗 -->
+<div class="sa-modal-overlay" id="modalRule">
+  <div class="sa-modal sm" id="modalRuleInner">
+    <div class="sa-modal-header"><span id="modalRuleTitle">新增数量规则</span><button class="sa-btn ghost sm" onclick="SalesAgent.UI.closeModal('modalRule')">✕</button></div>
+    <div class="sa-modal-body">
+      <input type="hidden" id="mrId">
+      <div class="sa-form-group"><label>规则名称</label><input class="sa-input" id="mrName" placeholder="如：拉曼主机-物料股数"></div>
+      <div class="sa-form-group"><label>目标产品</label><select class="sa-select" id="mrTargetProduct"></select></div>
+      <div class="sa-form-group"><label>参数名（输入关键词）</label><input class="sa-input" id="mrParam" placeholder="如：物料股数"></div>
+      <div class="sa-form-group"><label>比例系数</label><input class="sa-input" id="mrRatio" type="number" step="0.01" placeholder="正数=除法向上取整，负数=乘法"></div>
+      <div class="sa-form-group"><label>取整方式</label><select class="sa-select" id="mrRound"><option value="ceil">ceil（向上取整）</option><option value="round">round（四舍五入）</option><option value="exact">exact（精确）</option></select></div>
+    </div>
+    <div class="sa-modal-footer">
+      <button class="sa-btn" onclick="SalesAgent.UI.closeModal('modalRule')">取消</button>
+      <button class="sa-btn primary" onclick="SalesAgent.ProductCenter.saveRule()">💾 保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- 报价单预览弹窗 -->
+<div class="sa-modal-overlay" id="modalQuotation">
+  <div class="sa-modal lg" id="modalQuotationInner">
+    <div class="sa-modal-header">
+      <span>📄 报价单预览</span>
+      <div style="display:flex;gap:8px;">
+        <button class="sa-btn sm" onclick="SalesAgent.QuoteBuilder.printQuotation()">🖨️ 打印</button>
+        <button class="sa-btn ghost sm" onclick="SalesAgent.UI.closeModal('modalQuotation')">✕</button>
+      </div>
+    </div>
+    <div class="sa-modal-body" id="quotationPreviewContent"></div>
+  </div>
+</div>
+
+<!-- 导入弹窗 -->
+<div class="sa-modal-overlay" id="modalImport">
+  <div class="sa-modal sm" id="modalImportInner">
+    <div class="sa-modal-header">📥 导入商品数据<button class="sa-btn ghost sm" onclick="SalesAgent.UI.closeModal('modalImport')">✕</button></div>
+    <div class="sa-modal-body">
+      <div class="sa-form-group"><label>粘贴 JSON 数据</label><textarea class="sa-textarea" id="importJsonData" rows="8" placeholder='[{"name":"产品A","category":"软件产品",...}]'></textarea></div>
+      <div style="font-size:12px;color:var(--gray-500);margin-bottom:8px;">⚠️ 导入将追加到现有数据，不会覆盖</div>
+      <label class="sa-btn sm" style="cursor:pointer;">📁 选择文件<input type="file" id="importFileInput" accept=".json" style="display:none;" onchange="SalesAgent.ProductCenter.handleFileImport(event)"></label>
+    </div>
+    <div class="sa-modal-footer">
+      <button class="sa-btn" onclick="SalesAgent.UI.closeModal('modalImport')">取消</button>
+      <button class="sa-btn primary" onclick="SalesAgent.ProductCenter.doImport()">📥 导入</button>
+    </div>
+  </div>
+</div>
+
+<!-- 数据备份/恢复弹窗 -->
+<div class="sa-modal-overlay" id="modalDataManager">
+  <div class="sa-modal md" id="modalDataManagerInner">
+    <div class="sa-modal-header"><span id="modalDataTitle">🛡️ 数据管理</span><button class="sa-btn ghost sm" onclick="SalesAgent.UI.closeModal('modalDataManager')">✕</button></div>
+    <div class="sa-modal-body">
+      <!-- 存储空间 -->
+      <div style="margin-bottom:16px;">
+        <div style="font-weight:600;margin-bottom:8px;">📊 存储空间</div>
+        <div class="sa-storage-bar-wrap">
+          <div class="sa-storage-bar-outer"><div class="sa-storage-bar-inner safe" id="modalStorageBar" style="width:0%"></div></div>
+          <div class="sa-storage-detail"><span id="modalStorageUsed">0 KB</span><span id="modalStorageLimit">上限 ~5MB</span></div>
+        </div>
+        <div id="modalStorageBreakdown" style="font-size:12px;color:var(--gray-500);margin-top:4px;"></div>
+      </div>
+
+      <hr class="sa-divider">
+
+      <!-- 备份区 -->
+      <div class="sa-mb-md" id="backupSection">
+        <div style="font-weight:600;margin-bottom:8px;">📥 数据备份</div>
+        <div class="sa-backup-types" id="backupTypeSelector">
+          <div class="sa-backup-type selected" data-type="all" onclick="SalesAgent.DataManager.selectBackupType('all', this)">📦 全部数据</div>
+          <div class="sa-backup-type" data-type="products" onclick="SalesAgent.DataManager.selectBackupType('products', this)">📦 仅商品库</div>
+          <div class="sa-backup-type" data-type="projects" onclick="SalesAgent.DataManager.selectBackupType('projects', this)">📋 仅项目记录</div>
+          <div class="sa-backup-type" data-type="settings" onclick="SalesAgent.DataManager.selectBackupType('settings', this)">⚙️ 仅设置/规则</div>
+        </div>
+        <div id="backupPreview" style="font-size:12px;color:var(--gray-500);margin-bottom:8px;"></div>
+        <div style="display:flex;gap:8px;">
+          <button class="sa-btn success" onclick="SalesAgent.DataManager.downloadBackup()">📥 下载备份文件</button>
+          <button class="sa-btn" onclick="SalesAgent.DataManager.copyBackupToClipboard()">📋 复制 JSON</button>
+        </div>
+      </div>
+
+      <hr class="sa-divider">
+
+      <!-- 恢复区 -->
+      <div>
+        <div style="font-weight:600;margin-bottom:8px;">📤 数据恢复</div>
+        <div style="font-size:12px;color:var(--danger);margin-bottom:8px;">⚠️ 恢复将覆盖当前数据，建议先备份</div>
+        <div class="sa-form-group">
+          <label>粘贴备份 JSON 数据</label>
+          <textarea class="sa-textarea" id="restoreJsonData" rows="5" placeholder="粘贴之前导出的 JSON 备份数据..."></textarea>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <label class="sa-btn" style="cursor:pointer;">📁 选择备份文件<input type="file" id="restoreFileInput" accept=".json" style="display:none;" onchange="SalesAgent.DataManager.handleRestoreFile(event)"></label>
+          <button class="sa-btn warning" onclick="SalesAgent.DataManager.doRestore()">📤 执行恢复</button>
+        </div>
+      </div>
+    </div>
+    <div class="sa-modal-footer">
+      <button class="sa-btn" onclick="SalesAgent.UI.closeModal('modalDataManager')">关闭</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast Container -->
+<div class="sa-toast-container" id="toastContainer"></div>
+
+<script>
+/* ===================================================================
+   SalesAgent - 智能报价与毛利测算系统
+   Namespace: window.SalesAgent.*
+   =================================================================== */
+(function() {
+  'use strict';
+
+  /* =========================== HELPERS =========================== */
+  const $ = (s) => document.querySelector(s);
+  const $$ = (s) => [...document.querySelectorAll(s)];
+  const uid = () => 'id_' + Math.random().toString(36).substring(2, 10) + '_' + Date.now().toString(36);
+  const fmtMoney = (v) => { const n = Number(v); return isNaN(n) ? '¥0' : '¥' + n.toLocaleString('zh-CN', {minimumFractionDigits: 0, maximumFractionDigits: 0}); };
+  const fmtMoney2 = (v) => { const n = Number(v); return isNaN(n) ? '¥0.00' : '¥' + n.toLocaleString('zh-CN', {minimumFractionDigits: 2, maximumFractionDigits: 2}); };
+  const fmtPercent = (v) => Number(v).toFixed(1) + '%';
+  const round2 = (v) => Math.round(v * 100) / 100;
+
+  /* =========================== AUTH (用户认证与权限) =========================== */
+  const API_BASE = window.location.origin;
+  const Auth = {
+    currentUser: null,
+    token: null,
+
+    /** 登录 */
+    async login() {
+      const username = $('#loginUsername')?.value.trim();
+      const password = $('#loginPassword')?.value;
+      if (!username || !password) {
+        $('#loginError').textContent = '请输入用户名和密码';
+        return;
+      }
+      $('#loginBtn').disabled = true;
+      $('#loginBtn').textContent = '登录中...';
+      $('#loginError').textContent = '';
+      try {
+        const res = await fetch(API_BASE + '/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password })
+        });
+        const data = await res.json();
+        if (data.ok) {
+          if (data.user.role !== 'admin') {
+            $('#loginError').textContent = '⛔ 管理端仅限管理员登录，请使用销售端';
+            $('#loginBtn').disabled = false;
+            $('#loginBtn').textContent = '🔐 登 录';
+            return;
+          }
+          this.token = data.token;
+          this.currentUser = data.user;
+          localStorage.setItem('sa_adm_token', data.token);
+          localStorage.setItem('sa_adm_user', JSON.stringify(data.user));
+          this._onLoginSuccess();
+        } else {
+          $('#loginError').textContent = data.error || '登录失败';
+        }
+      } catch (e) {
+        $('#loginError').textContent = '无法连接服务器：' + e.message;
+      }
+      $('#loginBtn').disabled = false;
+      $('#loginBtn').textContent = '🔐 登 录';
+    },
+
+    /** 退出 */
+    logout() {
+      this.token = null;
+      this.currentUser = null;
+      localStorage.removeItem('sa_adm_token');
+      localStorage.removeItem('sa_adm_user');
+      $('#loginOverlay').style.display = 'flex';
+      $('#loginUsername').value = '';
+      $('#loginPassword').value = '';
+      $('#loginError').textContent = '';
+      $('#userInfoDisplay').style.display = 'none';
+      // 重置侧边栏用户信息
+      const sidebarUI = $('#sidebarUserInfo');
+      if (sidebarUI) sidebarUI.style.display = 'none';
+      // 重置侧边栏菜单 active 状态
+      $$('.sa-sidebar-menu .sa-menu-item').forEach(item => item.classList.remove('active'));
+      const firstItem = document.querySelector('.sa-sidebar-menu .sa-menu-item');
+      if (firstItem) firstItem.classList.add('active');
+      document.body.className = '';
+      if (SalesAgent.ProjectRecords) SalesAgent.ProjectRecords.render();
+    },
+
+    /** 恢复登录状态 */
+    restoreSession() {
+      const token = localStorage.getItem('sa_adm_token');
+      const user = localStorage.getItem('sa_adm_user');
+      if (token && user) {
+        try {
+          this.token = token;
+          this.currentUser = JSON.parse(user);
+          return true;
+        } catch (e) {}
+      }
+      return false;
+    },
+
+    /** 带认证的 fetch */
+    async authFetch(url, opts = {}) {
+      if (!opts.headers) opts.headers = {};
+      if (this.token) {
+        opts.headers['Authorization'] = 'Bearer ' + this.token;
+      }
+      if (opts.body && typeof opts.body === 'object' && !(opts.body instanceof FormData)) {
+        opts.headers['Content-Type'] = 'application/json';
+        opts.body = JSON.stringify(opts.body);
+      }
+      const res = await fetch(url, opts);
+      if (res.status === 401) {
+        this.logout();
+        throw new Error('登录已过期，请重新登录');
+      }
+      return res;
+    },
+
+    /** 角色检查 */
+    hasRole(...roles) { return this.currentUser && roles.includes(this.currentUser.role); },
+    canEditProducts() { return this.hasRole('admin', 'manager'); },
+    canManageUsers() { return this.hasRole('admin'); },
+
+    /** 登录成功后初始化 */
+    _onLoginSuccess() {
+      $('#loginOverlay').style.display = 'none';
+      // 显示用户信息（Header）
+      $('#userDisplayName').textContent = this.currentUser.displayName;
+      const roleTag = $('#userRoleTag');
+      roleTag.textContent = this.currentUser.role;
+      roleTag.className = 'role-tag ' + this.currentUser.role;
+      $('#userInfoDisplay').style.display = 'inline-flex';
+      // 显示用户信息（侧边栏底部）
+      const sidebarUN = $('#sidebarUserName');
+      if (sidebarUN) sidebarUN.textContent = this.currentUser.displayName;
+      const sidebarUR = $('#sidebarUserRole');
+      if (sidebarUR) {
+        sidebarUR.textContent = this.currentUser.role;
+        sidebarUR.className = 'role-tag ' + this.currentUser.role;
+      }
+      const sidebarUI = $('#sidebarUserInfo');
+      if (sidebarUI) sidebarUI.style.display = 'flex';
+      // 设置 body class 用于 CSS 权限控制
+      document.body.className = 'sa-role-' + this.currentUser.role;
+      // 初始化应用
+      SalesAgent.App.init();
+    }
+  };
+
+  /* =========================== STORE (API + localStorage 双写) =========================== */
+  const Store = {
+    _key(k) { return 'sac_' + k; },
+    _online: false,
+    _cache: {},
+
+    // ---- 初始化：从 API 拉取数据，失败则回退 localStorage ----
+    async init() {
+      const keys = ['products', 'projects', 'personnel', 'travel_config', 'rules', 'settings', 'templates', 'preferences'];
+      const endpoints = {
+        products: '/api/products', projects: '/api/projects', personnel: '/api/personnel',
+        travel_config: '/api/travel-config', rules: '/api/rules', settings: '/api/settings',
+        templates: '/api/templates', preferences: '/api/preferences'
+      };
+      let apiOk = false;
+      for (const key of keys) {
+        try {
+          const res = await Auth.authFetch(API_BASE + endpoints[key]);
+          if (res.ok) {
+            const data = await res.json();
+            this._cache[key] = data;
+            this._writeLS(key, data);
+            apiOk = true;
+          }
+        } catch (e) { /* API 不可用 */ }
+      }
+      this._online = apiOk;
+      if (!apiOk) {
+        // 回退：从 localStorage 加载
+        for (const key of keys) { this._cache[key] = this._readLS(key); }
+        console.log('📴 API 不可用，使用本地 localStorage 数据');
+      } else {
+        console.log('✅ 已连接后端 API: ' + API_BASE);
+      }
+    },
+
+    // ---- localStorage 读写（作为本地缓存/备份） ----
+    _readLS(k) {
+      try { const v = localStorage.getItem(this._key(k)); return v ? JSON.parse(v) : null; }
+      catch (e) { return null; }
+    },
+    _writeLS(k, v) {
+      try { localStorage.setItem(this._key(k), JSON.stringify(v)); } catch (e) {}
+    },
+
+    // ---- 同步读取（从内存缓存） ----
+    get(k, def) {
+      if (this._cache[k] !== undefined) return this._cache[k];
+      const ls = this._readLS(k);
+      if (ls !== null) { this._cache[k] = ls; return ls; }
+      return def !== undefined ? def : null;
+    },
+
+    // ---- 写入（同时写缓存 + localStorage 备份） ----
+    set(k, v) {
+      this._cache[k] = v;
+      this._writeLS(k, v);
+      return true;
+    },
+
+    remove(k) {
+      localStorage.removeItem(this._key(k));
+      delete this._cache[k];
+    },
+
+    // ---- API 同步方法（供各模块调用） ----
+    async syncProducts(list) {
+      if (!this._online) { this.set('products', list); return; }
+      try {
+        // 全量同步：先删后插（简单策略）
+        const existing = await Auth.authFetch(API_BASE + '/api/products').then(r => r.json());
+        const existingIds = new Set(existing.map(p => p.id));
+        const newIds = new Set(list.map(p => p.id));
+        // 删除后端有但新列表没有的
+        for (const p of existing) {
+          if (!newIds.has(p.id)) await Auth.authFetch(API_BASE + '/api/products/' + p.id, { method: 'DELETE' });
+        }
+        // 保存/更新所有产品
+        for (const p of list) {
+          await Auth.authFetch(API_BASE + '/api/products', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(p)
+          });
+        }
+        this.set('products', list);
+      } catch (e) { this.set('products', list); console.warn('API 同步失败，已保存到本地', e); }
+    },
+
+    async syncProject(project, action) {
+      this.set('projects', this.get('projects', []));
+      if (!this._online) return;
+      try {
+        if (action === 'delete') {
+          await Auth.authFetch(API_BASE + '/api/projects/' + project.id, { method: 'DELETE' });
+        } else {
+          await Auth.authFetch(API_BASE + '/api/projects', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(project)
+          });
+        }
+      } catch (e) { console.warn('API 项目同步失败', e); }
+    },
+
+    async syncPersonnel(list) {
+      if (!this._online) { this.set('personnel', list); return; }
+      try {
+        const existing = await Auth.authFetch(API_BASE + '/api/personnel').then(r => r.json());
+        for (const p of existing) {
+          if (!list.find(x => x.id === p.id)) await Auth.authFetch(API_BASE + '/api/personnel/' + p.id, { method: 'DELETE' });
+        }
+        for (const p of list) {
+          await Auth.authFetch(API_BASE + '/api/personnel', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(p)
+          });
+        }
+        this.set('personnel', list);
+      } catch (e) { this.set('personnel', list); }
+    },
+
+    async syncTravelConfig(config) {
+      this.set('travel_config', config);
+      if (!this._online) return;
+      try {
+        await Auth.authFetch(API_BASE + '/api/travel-config', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(config)
+        });
+      } catch (e) {}
+    },
+
+    async syncRules(list) {
+      if (!this._online) { this.set('rules', list); return; }
+      try {
+        const existing = await Auth.authFetch(API_BASE + '/api/rules').then(r => r.json());
+        for (const r of existing) {
+          if (!list.find(x => x.id === r.id)) await Auth.authFetch(API_BASE + '/api/rules/' + r.id, { method: 'DELETE' });
+        }
+        for (const r of list) {
+          await Auth.authFetch(API_BASE + '/api/rules', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(r)
+          });
+        }
+        this.set('rules', list);
+      } catch (e) { this.set('rules', list); }
+    },
+
+    async syncSettings(settings) {
+      this.set('settings', settings);
+      if (!this._online) return;
+      try {
+        await Auth.authFetch(API_BASE + '/api/settings', {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(settings)
+        });
+      } catch (e) {}
+    },
+
+    isOnline() { return this._online; },
+
+    // ---- 存储空间统计（基于 localStorage 备份） ----
+    getSizeBreakdown() {
+      const breakdown = {};
+      let total = 0;
+      for (const k of Object.keys(this._cache)) {
+        const json = JSON.stringify(this._cache[k] || '');
+        breakdown[k] = json.length;
+        total += json.length;
+      }
+      return { total, breakdown };
+    },
+    getTotalSize() { return this.getSizeBreakdown().total; },
+    fmtSize(bytes) {
+      if (bytes < 1024) return bytes + ' B';
+      if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+      return (bytes / (1024 * 1024)).toFixed(2) + ' MB';
+    },
+    getUsagePercent() {
+      const total = this.getTotalSize();
+      const limit = 5 * 1024 * 1024;
+      return Math.min(100, Math.round(total / limit * 100));
+    },
+    checkSpace() {
+      const total = this.getTotalSize();
+      const percent = this.getUsagePercent();
+      if (percent > 80) {
+        UI.toast('⚠️ 存储空间已使用 ' + this.fmtSize(total) + '（' + percent + '%），建议导出备份', 'warning');
+      }
+      if (percent > 95) {
+        UI.toast('🚨 存储空间即将耗尽！请立即导出备份并清理旧数据', 'error');
+      }
+      return total;
+    },
+    exportAll() {
+      const data = { _meta: { exportedAt: new Date().toISOString(), version: '3.0', totalKeys: 0 } };
+      let count = 0;
+      for (const k of Object.keys(this._cache)) {
+        if (this._cache[k] !== undefined) { data[this._key(k)] = this._cache[k]; count++; }
+      }
+      data._meta.totalKeys = count;
+      return data;
+    },
+    exportSelective(keys) {
+      const data = { _meta: { exportedAt: new Date().toISOString(), version: '3.0', type: 'selective' } };
+      for (const k of keys) { const v = this.get(k); if (v !== null) data[this._key(k)] = v; }
+      return data;
+    },
+    importAll(data, overwrite = true) {
+      let count = 0;
+      for (const [k, v] of Object.entries(data)) {
+        if (k === '_meta' || k.startsWith('_')) continue;
+        if (k.startsWith('sac_')) {
+          const key = k.replace('sac_', '');
+          if (overwrite || this.get(key) === null) { this.set(key, v); count++; }
+        }
+      }
+      return count;
+    },
+    clearAll(keepProducts = false) {
+      const toRemove = [];
+      for (const k of Object.keys(this._cache)) {
+        if (keepProducts && k === 'products') continue;
+        toRemove.push(k);
+        localStorage.removeItem(this._key(k));
+      }
+      toRemove.forEach(k => delete this._cache[k]);
+      return toRemove.length;
+    }
+  };
+
+  /* =========================== UI =========================== */
+  const UI = {
+    toast(msg, type) {
+      type = type || 'info';
+      const container = $('#toastContainer');
+      const el = document.createElement('div');
+      el.className = 'sa-toast ' + type;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.3s'; setTimeout(() => el.remove(), 300); }, 3000);
+    },
+    openModal(id) { const el = $('#' + id); if (el) el.classList.add('open'); },
+    closeModal(id) { const el = $('#' + id); if (el) el.classList.remove('open'); },
+    confirm(msg) { return window.confirm(msg); },
+    prompt(msg, def) { return window.prompt(msg, def || ''); }
+  };
+
+  /* =========================== DATA MANAGER =========================== */
+  const DataManager = {
+    _backupType: 'all',
+
+    /** 打开数据管理面板 */
+    openPanel() {
+      this.refreshStorageUI();
+      this.selectBackupType('all', document.querySelector('#backupTypeSelector .sa-backup-type[data-type="all"]'));
+      UI.openModal('modalDataManager');
+    },
+
+    /** 快速一键全量备份 */
+    async quickBackup() {
+      const data = await this._fetchBackupData();
+      this._downloadJSON(data, 'sac_full_backup_' + new Date().toISOString().slice(0, 10) + '.json');
+      UI.toast('✅ 全量备份已下载' + (Store.isOnline() ? '（来自后端数据库）' : '（来自本地缓存）'), 'success');
+    },
+
+    /** 全量备份 */
+    async fullBackup() {
+      const data = await this._fetchBackupData();
+      this._downloadJSON(data, 'sac_full_backup_' + new Date().toISOString().slice(0, 10) + '.json');
+      UI.toast('✅ 全量备份已下载（' + Store.fmtSize(JSON.stringify(data).length) + '）' + (Store.isOnline() ? ' [数据库]' : ' [本地]'), 'success');
+    },
+
+    /** 获取备份数据（优先从 API，回退本地） */
+    async _fetchBackupData() {
+      if (Store.isOnline()) {
+        try {
+          const res = await Auth.authFetch(API_BASE + '/api/backup/export');
+          if (res.ok) return await res.json();
+        } catch (e) {}
+      }
+      return Store.exportAll();
+    },
+
+    /** 选择性备份 */
+    selectiveBackup() {
+      const type = this._backupType;
+      let keys = [];
+      let filename = '';
+      switch (type) {
+        case 'all':
+          this.fullBackup();
+          return;
+        case 'products':
+          keys = ['products', 'personnel', 'travel_config'];
+          filename = 'sac_products_backup_';
+          break;
+        case 'projects':
+          keys = ['projects', 'templates', 'preferences'];
+          filename = 'sac_projects_backup_';
+          break;
+        case 'settings':
+          keys = ['settings', 'rules', 'personnel', 'travel_config'];
+          filename = 'sac_settings_backup_';
+          break;
+        default:
+          this.fullBackup();
+          return;
+      }
+      const data = Store.exportSelective(keys);
+      this._downloadJSON(data, filename + new Date().toISOString().slice(0, 10) + '.json');
+      UI.toast('✅ 选择性备份已下载', 'success');
+    },
+
+    /** 选择备份类型 */
+    selectBackupType(type, el) {
+      this._backupType = type;
+      document.querySelectorAll('#backupTypeSelector .sa-backup-type').forEach(e => e.classList.remove('selected'));
+      if (el) el.classList.add('selected');
+      this._updateBackupPreview(type);
+    },
+
+    _updateBackupPreview(type) {
+      const info = Store.getSizeBreakdown();
+      const preview = document.getElementById('backupPreview');
+      if (!preview) return;
+      let size = 0;
+      let desc = '';
+      switch (type) {
+        case 'all':
+          size = info.total;
+          desc = '包含所有数据：商品库、项目记录、设置、规则、偏好';
+          break;
+        case 'products':
+          size = (info.breakdown['products'] || 0) + (info.breakdown['personnel'] || 0) + (info.breakdown['travel_config'] || 0);
+          desc = '包含：商品库、人员配置、差旅配置';
+          break;
+        case 'projects':
+          size = (info.breakdown['projects'] || 0) + (info.breakdown['templates'] || 0) + (info.breakdown['preferences'] || 0);
+          desc = '包含：项目记录、报价模板、客户偏好';
+          break;
+        case 'settings':
+          size = (info.breakdown['settings'] || 0) + (info.breakdown['rules'] || 0) + (info.breakdown['personnel'] || 0);
+          desc = '包含：全局设置、数量规则、人员配置';
+          break;
+      }
+      preview.innerHTML = '预估大小：<strong>' + Store.fmtSize(size) + '</strong> | ' + desc;
+    },
+
+    /** 下载 JSON 文件 */
+    _downloadJSON(data, filename) {
+      const json = JSON.stringify(data, null, 2);
+      const blob = new Blob([json], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    },
+
+    /** 复制到剪贴板 */
+    async copyBackupToClipboard() {
+      let data;
+      const type = this._backupType;
+      if (type === 'all') {
+        data = await this._fetchBackupData();
+      } else {
+        let keys = [];
+        if (type === 'products') keys = ['products', 'personnel', 'travel_config'];
+        else if (type === 'projects') keys = ['projects', 'templates', 'preferences'];
+        else if (type === 'settings') keys = ['settings', 'rules', 'personnel', 'travel_config'];
+        data = Store.exportSelective(keys);
+      }
+      const json = JSON.stringify(data, null, 2);
+      try {
+        await navigator.clipboard.writeText(json);
+        UI.toast('✅ 已复制 ' + Store.fmtSize(json.length) + ' JSON 数据到剪贴板', 'success');
+      } catch (e) {
+        // Fallback
+        const ta = document.createElement('textarea');
+        ta.value = json;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        UI.toast('✅ 已复制到剪贴板', 'success');
+      }
+    },
+
+    /** 打开恢复面板 */
+    openRestorePanel() {
+      this.refreshStorageUI();
+      UI.openModal('modalDataManager');
+      // 滚动到恢复区
+      const restoreInput = document.getElementById('restoreJsonData');
+      if (restoreInput) setTimeout(() => restoreInput.focus(), 300);
+    },
+
+    /** 处理恢复文件 */
+    handleRestoreFile(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          JSON.parse(e.target.result); // validate
+          document.getElementById('restoreJsonData').value = e.target.result;
+          UI.toast('✅ 文件已加载（' + Store.fmtSize(e.target.result.length) + '）', 'success');
+        } catch (err) {
+          UI.toast('文件解析失败：' + err.message, 'error');
+        }
+      };
+      reader.readAsText(file);
+    },
+
+    /** 执行恢复 */
+    async doRestore() {
+      const raw = document.getElementById('restoreJsonData').value.trim();
+      if (!raw) { UI.toast('请粘贴备份数据或选择文件', 'warning'); return; }
+      let data;
+      try {
+        data = JSON.parse(raw);
+      } catch (e) {
+        UI.toast('JSON 格式错误，请检查数据', 'error');
+        return;
+      }
+
+      // 检查数据格式：可能是 sac_ 前缀格式，也可能是表名格式（来自 API 导出）
+      const hasSacKeys = Object.keys(data).some(k => k.startsWith('sac_'));
+      const tableKeys = ['products', 'projects', 'personnel', 'travel_config', 'rules', 'settings'];
+      const hasTableKeys = tableKeys.some(k => k in data && Array.isArray(data[k]));
+
+      if (!hasSacKeys && !hasTableKeys) {
+        UI.toast('未识别到有效的备份数据，请确认文件格式正确', 'error');
+        return;
+      }
+
+      const meta = data._meta || {};
+      const exportTime = meta.exportedAt ? new Date(meta.exportedAt).toLocaleString('zh-CN') : '未知';
+      const count = meta.totalKeys || (hasTableKeys ? tableKeys.filter(k => data[k]).length : Object.keys(data).filter(k => k.startsWith('sac_')).length);
+
+      const msg = '即将恢复 ' + count + ' 组数据（备份时间：' + exportTime + '）。\n\n⚠️ 当前数据将被覆盖！\n\n是否继续？';
+      if (!UI.confirm(msg)) return;
+
+      // 先自动备份当前数据
+      try {
+        const currentBackup = Store.exportAll();
+        this._downloadJSON(currentBackup, 'sac_auto_backup_before_restore_' + new Date().toISOString().slice(0, 10) + '.json');
+        UI.toast('📥 已自动备份当前数据', 'info');
+      } catch (e) { /* silent */ }
+
+      // 如果在线，通过 API 恢复
+      if (Store.isOnline() && hasTableKeys) {
+        try {
+          const res = await Auth.authFetch(API_BASE + '/api/backup/import', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data)
+          });
+          if (res.ok) {
+            const result = await res.json();
+            // 重新从 API 加载数据
+            await Store.init();
+            UI.closeModal('modalDataManager');
+            UI.toast('✅ 通过 API 成功恢复 ' + (result.imported || count) + ' 组数据！', 'success');
+            this._refreshAfterRestore();
+            return;
+          }
+        } catch (e) { UI.toast('API 恢复失败，使用本地恢复', 'warning'); }
+      }
+
+      // 本地恢复
+      const restored = Store.importAll(data, true);
+      UI.closeModal('modalDataManager');
+      UI.toast('✅ 成功恢复 ' + restored + ' 组数据！', 'success');
+      this._refreshAfterRestore();
+    },
+
+    _refreshAfterRestore() {
+      if (App.currentTab === 'products') ProductCenter.renderAll();
+      if (App.currentTab === 'records') ProjectRecords.render();
+      QuoteBuilder.refreshCostPreview();
+      this.refreshAllStorageUI();
+    },
+
+    /** 清空所有数据 */
+    clearAll() {
+      if (!UI.confirm('⚠️ 确认清空所有数据？\n\n此操作将删除：\n- 所有产品数据\n- 所有项目报价记录\n- 所有设置和规则\n\n此操作不可恢复！建议先导出备份。\n\n确定要继续吗？')) return;
+      if (!UI.confirm('再次确认：真的要删除所有数据吗？')) return;
+
+      // 自动备份
+      try {
+        const backup = Store.exportAll();
+        this._downloadJSON(backup, 'sac_backup_before_clear_' + new Date().toISOString().slice(0, 10) + '.json');
+        UI.toast('📥 已自动备份数据', 'info');
+      } catch (e) { /* silent */ }
+
+      const removed = Store.clearAll(false);
+      UI.toast('🗑️ 已清除 ' + removed + ' 组数据。请刷新页面重新初始化', 'warning');
+      this.refreshAllStorageUI();
+    },
+
+    /** 刷新存储空间 UI */
+    refreshStorageUI() {
+      const info = Store.getSizeBreakdown();
+      const percent = Store.getUsagePercent();
+      const total = info.total;
+
+      // 顶部指示器
+      const indicator = document.getElementById('storageIndicator');
+      const percentEl = document.getElementById('storagePercent');
+      if (percentEl) percentEl.textContent = percent + '%';
+      if (indicator) {
+        indicator.className = 'storage-indicator';
+        if (percent > 90) indicator.classList.add('danger');
+        else if (percent > 70) indicator.classList.add('warn');
+      }
+
+      // 商品中心 - 存储条
+      this._updateBar('storageBar', 'storageUsed', percent, total);
+
+      // 弹窗 - 存储条
+      this._updateBar('modalStorageBar', 'modalStorageUsed', percent, total);
+
+      // 弹窗 - 详细拆分
+      const breakdown = document.getElementById('modalStorageBreakdown');
+      if (breakdown) {
+        const entries = Object.entries(info.breakdown).sort((a, b) => b[1] - a[1]);
+        breakdown.innerHTML = entries.map(([k, v]) => {
+          const labelMap = {
+            'products': '📦 商品库', 'projects': '📋 项目记录', 'personnel': '👷 人员配置',
+            'travel_config': '✈️ 差旅配置', 'rules': '🔗 数量规则', 'templates': '📄 模板',
+            'preferences': '⭐ 客户偏好', 'settings': '⚙️ 设置'
+          };
+          return '<span style="margin-right:12px;">' + (labelMap[k] || k) + ': ' + Store.fmtSize(v) + '</span>';
+        }).join('');
+      }
+
+      // 商品中心 - 摘要
+      const summary = document.getElementById('storageSummary');
+      if (summary) summary.textContent = '已用 ' + Store.fmtSize(total) + ' / ~5MB（' + percent + '%）';
+    },
+
+    _updateBar(barId, textId, percent, total) {
+      const bar = document.getElementById(barId);
+      const text = document.getElementById(textId);
+      if (bar) {
+        bar.style.width = percent + '%';
+        bar.className = 'sa-storage-bar-inner ' + (percent > 90 ? 'danger' : percent > 70 ? 'warn' : 'safe');
+      }
+      if (text) text.textContent = Store.fmtSize(total) + '（' + percent + '%）';
+    },
+
+    refreshAllStorageUI() {
+      this.refreshStorageUI();
+    }
+  };
+  const App = {
+    currentTab: 'products',
+    currentProjectId: null,
+    init() {
+      this.initTabs();
+      this.initDefaults();  // 先确保本地有默认数据
+      // 异步从 API 拉取数据
+      // 审批中心优先加载（不依赖 Store.init）
+      ApprovalCenter.load();
+
+      Store.init().then(() => {
+        // API 数据覆盖本地默认数据
+        ProductCenter.init();
+        QuoteBuilder.init();
+        ProjectRecords.init();
+        DataManager.refreshAllStorageUI();
+        Store.checkSpace();
+        UI.toast('✅ 辛孚营销Agent 已就绪' + (Store.isOnline() ? '（已连接后端数据库）' : '（离线模式）'), 'success');
+        // 定时刷新存储指示器
+        setInterval(() => DataManager.refreshAllStorageUI(), 30000);
+      });
+      // 点击模态框遮罩关闭
+      $$('.sa-modal-overlay').forEach(ov => {
+        ov.addEventListener('click', function(e) { if (e.target === this) this.classList.remove('open'); });
+      });
+    },
+    initDefaults() {
+      // 初始化示例产品数据（ID与后端数据库种子数据保持一致）
+      if (!Store.get('products')) {
+        Store.set('products', [
+          { id: 'p001', name: '拉曼分析仪主机', category: '硬件产品', subCategory: '拉曼', unit: '台', taxRate: 0.13, costPrice: 300000, standardPrice: 500000, discountMin: 80, discountMax: 100, approvalThreshold: 85, implementationDays: 30, tieredPricing: [], historicalPrices: [] },
+          { id: 'p002', name: '拉曼探头', category: '硬件产品', subCategory: '拉曼', unit: '个', taxRate: 0.13, costPrice: 20000, standardPrice: 35000, discountMin: 80, discountMax: 100, approvalThreshold: 85, implementationDays: 0, tieredPricing: [], historicalPrices: [] },
+          { id: 'p003', name: '中红外分析仪', category: '硬件产品', subCategory: '中红外', unit: '台', taxRate: 0.13, costPrice: 200000, standardPrice: 350000, discountMin: 80, discountMax: 100, approvalThreshold: 85, implementationDays: 20, tieredPricing: [], historicalPrices: [] },
+          { id: 'p004', name: '建模服务', category: '服务', subCategory: '服务', unit: '股', taxRate: 0.06, costPrice: 20000, standardPrice: 30000, discountMin: 70, discountMax: 100, approvalThreshold: 75, implementationDays: 5, tieredPricing: [{ min: 1, max: 3, unitPrice: 30000 }, { min: 4, max: 6, unitPrice: 20000 }, { min: 7, max: 999, unitPrice: 15000 }], historicalPrices: [] },
+          { id: 'p005', name: '数据分析软件', category: '软件产品', subCategory: '自有软件', unit: '套', taxRate: 0.13, costPrice: 50000, standardPrice: 100000, discountMin: 70, discountMax: 100, approvalThreshold: 75, implementationDays: 0, tieredPricing: [], historicalPrices: [] },
+          { id: 'p006', name: '色谱分析软件', category: '软件产品', subCategory: '外采软件', unit: '套', taxRate: 0.13, costPrice: 80000, standardPrice: 120000, discountMin: 85, discountMax: 100, approvalThreshold: 90, implementationDays: 0, tieredPricing: [], historicalPrices: [] },
+          { id: 'p007', name: '年度维保服务', category: '服务', subCategory: '服务', unit: '年', taxRate: 0.06, costPrice: 15000, standardPrice: 25000, discountMin: 80, discountMax: 100, approvalThreshold: 85, implementationDays: 0, tieredPricing: [], historicalPrices: [] },
+          { id: 'p008', name: '光纤', category: '硬件产品', subCategory: '拉曼', unit: '米', taxRate: 0.13, costPrice: 300, standardPrice: 400, discountMin: 90, discountMax: 100, approvalThreshold: 95, implementationDays: 0, tieredPricing: [], historicalPrices: [] },
+          { id: 'p009', name: '安装调试服务', category: '服务', subCategory: '服务', unit: '次', taxRate: 0.06, costPrice: 8000, standardPrice: 15000, discountMin: 80, discountMax: 100, approvalThreshold: 85, implementationDays: 3, tieredPricing: [], historicalPrices: [] }
+        ]);
+      } else {
+        // 迁移：将旧版随机ID的种子产品替换为固定ID，避免与后端数据重复
+        const products = Store.get('products', []);
+        const seedNames = ['拉曼分析仪主机', '拉曼探头', '中红外分析仪', '建模服务', '数据分析软件', '色谱分析软件', '年度维保服务', '光纤', '安装调试服务'];
+        const seedIds = ['p001', 'p002', 'p003', 'p004', 'p005', 'p006', 'p007', 'p008', 'p009'];
+        let changed = false;
+        for (let i = 0; i < seedNames.length; i++) {
+          const existing = products.find(p => p.name === seedNames[i] && p.id !== seedIds[i]);
+          if (existing) {
+            existing.id = seedIds[i];
+            changed = true;
+          }
+        }
+        if (changed) {
+          Store.set('products', products);
+          console.log('🔧 已迁移种子产品ID为固定格式');
+        }
+      }
+      // 人员默认配置（ID与后端保持一致）
+      if (!Store.get('personnel')) {
+        Store.set('personnel', [
+          { id: 'default_rd', type: '研发工程师', dailyRate: 1500 },
+          { id: 'default_impl', type: '实施工程师', dailyRate: 1000 }
+        ]);
+      } else {
+        // 迁移旧版随机ID
+        const personnel = Store.get('personnel', []);
+        const seedTypes = { '研发工程师': 'default_rd', '实施工程师': 'default_impl' };
+        let changed = false;
+        for (const p of personnel) {
+          if (seedTypes[p.type] && p.id !== seedTypes[p.type]) {
+            p.id = seedTypes[p.type];
+            changed = true;
+          }
+        }
+        if (changed) {
+          Store.set('personnel', personnel);
+          console.log('🔧 已迁移人员配置ID为固定格式');
+        }
+      }
+      // 差旅默认
+      if (!Store.get('travel_config')) {
+        Store.set('travel_config', { hotelRate: 200, roundTripRate: 1500 });
+      }
+      // 规则（ID与后端保持一致，targetProductId 指向 p001 拉曼分析仪主机）
+      if (!Store.get('rules')) {
+        Store.set('rules', [
+          { id: 'r001', name: '拉曼主机-物料检测', targetProductId: 'p001', sourceParam: '物料', ratio: 4, roundMethod: 'ceil' }
+        ]);
+      } else {
+        // 迁移旧版随机ID
+        const rules = Store.get('rules', []);
+        let changed = false;
+        for (const r of rules) {
+          if (r.name === '拉曼主机-物料检测' && r.id !== 'r001') {
+            r.id = 'r001';
+            r.targetProductId = r.targetProductId || 'p001';
+            changed = true;
+          }
+        }
+        if (changed) {
+          Store.set('rules', rules);
+          console.log('🔧 已迁移规则ID为固定格式');
+        }
+      }
+      // 设置
+      if (!Store.get('settings')) {
+        Store.set('settings', { profitThreshold: 20 });
+      }
+      // 模板
+      if (!Store.get('templates')) { Store.set('templates', []); }
+      // 偏好
+      if (!Store.get('preferences')) { Store.set('preferences', []); }
+      // 项目
+      if (!Store.get('projects')) { Store.set('projects', []); }
+    },
+    initTabs() {
+      // 侧边栏菜单点击切换
+      $$('.sa-sidebar-menu .sa-menu-item').forEach(item => {
+        item.addEventListener('click', function() {
+          const tab = this.dataset.tab;
+          App.switchTab(tab);
+          // 移动端：关闭侧边栏
+          const sidebar = document.getElementById('saSidebar');
+          if (sidebar && sidebar.classList.contains('open')) {
+            sidebar.classList.remove('open');
+          }
+        });
+      });
+      // 汉堡菜单按钮
+      const hamBtn = $('#hamburgerBtn');
+      if (hamBtn) {
+        hamBtn.addEventListener('click', () => {
+          const sidebar = document.getElementById('saSidebar');
+          if (sidebar) sidebar.classList.toggle('open');
+        });
+      }
+      // 侧边栏折叠按钮
+      const toggle = $('#sidebarToggle');
+      if (toggle) {
+        toggle.addEventListener('click', () => {
+          const sidebar = document.getElementById('saSidebar');
+          const collapsed = sidebar.classList.toggle('collapsed');
+          localStorage.setItem('sa_sidebar_collapsed', collapsed);
+        });
+      }
+      // 移动端点击遮罩关闭
+      const overlay = $('#sidebarOverlay');
+      if (overlay) {
+        overlay.addEventListener('click', () => {
+          const sidebar = document.getElementById('saSidebar');
+          if (sidebar) sidebar.classList.remove('open');
+        });
+      }
+      const saContent = $('#saContent');
+      if (saContent) {
+        saContent.addEventListener('click', function(e) {
+          const sidebar = document.getElementById('saSidebar');
+          if (sidebar && sidebar.classList.contains('open') && e.target === saContent) {
+            sidebar.classList.remove('open');
+          }
+        });
+      }
+      // 恢复侧边栏折叠状态
+      if (localStorage.getItem('sa_sidebar_collapsed') === 'true') {
+        const sidebar = document.getElementById('saSidebar');
+        if (sidebar) sidebar.classList.add('collapsed');
+      }
+    },
+    switchTab(tab) {
+      this.currentTab = tab;
+      // 更新侧边栏菜单 active 状态
+      $$('.sa-sidebar-menu .sa-menu-item').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+      // 更新内容区切换
+      $$('.sa-tab-content').forEach(c => c.classList.toggle('active', c.id === 'tab-' + tab));
+      // 更新面包屑
+      const breadcrumbMap = { 'products': '商品中心', 'records': '项目记录' };
+      const bc = $('#breadcrumbCurrent');
+      if (bc) bc.textContent = breadcrumbMap[tab] || tab;
+      if (tab === 'records') {
+        // 确保销售角色默认勾选"仅看我的"
+        const cb = $('#filterMyProjects');
+        if (cb && !Auth.hasRole('admin', 'manager') && cb.checked === undefined) cb.checked = true;
+        ProjectRecords.render();
+      }
+      if (tab === 'products') ProductCenter.renderAll();
+      if (tab === 'quote') QuoteBuilder.refreshCostPreview();
+    }
+  };
+
+  /* =========================== QUOTE ENGINE =========================== */
+  const QuoteEngine = {
+    /**
+     * 阶梯计价计算
+     * tiers: [{min, max, unitPrice}]
+     * quantity: 总数量
+     * 返回: 总价
+     */
+    calcTieredPrice(tiers, quantity) {
+      if (!tiers || tiers.length === 0) return 0;
+      let remaining = quantity;
+      let total = 0;
+      const sorted = [...tiers].sort((a, b) => a.min - b.min);
+      for (const tier of sorted) {
+        if (remaining <= 0) break;
+        const tierSize = tier.max - tier.min + 1;
+        const take = Math.min(remaining, tierSize);
+        total += take * tier.unitPrice;
+        remaining -= take;
+      }
+      return total;
+    },
+
+    /**
+     * 获取阶梯计价下的有效单价
+     * 无阶梯时返回 basePrice，有阶梯时返回 calcTieredPrice / quantity
+     */
+    getEffectiveUnitPrice(tiers, quantity, basePrice) {
+      if (!tiers || tiers.length === 0) return basePrice;
+      const total = this.calcTieredPrice(tiers, quantity);
+      return round2(total / quantity);
+    },
+
+    /**
+     * 获取阶梯计价下的总成本价
+     * 用于成本侧也按阶梯价比例折算
+     */
+    getEffectiveCostPrice(tiers, quantity, baseCostPrice) {
+      if (!tiers || tiers.length === 0) return baseCostPrice;
+      // 成本侧暂不阶梯，保持原成本价
+      return baseCostPrice;
+    },
+
+    /**
+     * 数量规则计算
+     * ratio > 0: ceil(paramValue / ratio)
+     * ratio < 0: paramValue * abs(ratio)
+     */
+    calcRuleQuantity(paramValue, ratio, roundMethod) {
+      if (ratio > 0) {
+        const raw = paramValue / ratio;
+        switch (roundMethod) {
+          case 'ceil': return Math.ceil(raw);
+          case 'round': return Math.round(raw);
+          case 'exact': return raw;
+          default: return Math.ceil(raw);
+        }
+      } else {
+        const raw = paramValue * Math.abs(ratio);
+        switch (roundMethod) {
+          case 'ceil': return Math.ceil(raw);
+          case 'round': return Math.round(raw);
+          case 'exact': return raw;
+          default: return Math.ceil(raw);
+        }
+      }
+    },
+
+    /**
+     * 差旅成本计算
+     * (projectDays - roundTrips - 1) * hotelRate * people + roundTrips * roundTripRate * people
+     */
+    calcTravelCost(days, trips, people, hotelRate, roundTripRate) {
+      const stayDays = Math.max(0, days - trips - 1);
+      return round2(stayDays * hotelRate * people + trips * roundTripRate * people);
+    },
+
+    /**
+     * 毛利计算（需求 5.4）
+     * adjustedProducts: [{costPrice, standardPrice, adjustedPrice, taxRate, quantity}]
+     * personnelCost, travelCost
+     * 返回: { totalAdjustedQuote, totalExTaxQuote, totalCost, grossProfit, profitRate, baseQuote, warnings }
+     */
+    calcProfit(adjustedProducts, personnelCost, travelCost) {
+      const totalBaseQuote = adjustedProducts.reduce((s, p) => s + round2(p.standardPrice * p.quantity), 0);
+      const totalAdjQuote = adjustedProducts.reduce((s, p) => s + round2((p.adjustedPrice || p.standardPrice) * p.quantity), 0);
+      const totalProductCost = adjustedProducts.reduce((s, p) => s + round2(p.costPrice * p.quantity), 0);
+
+      // 按成本权重分配含税份额 -> 计算不含税报价
+      let totalExTaxQuote = 0;
+      if (totalAdjQuote > 0 && totalProductCost > 0) {
+        for (const p of adjustedProducts) {
+          const adjPrice = (p.adjustedPrice || p.standardPrice);
+          const taxIncludedShare = totalAdjQuote > 0 ? (adjPrice * p.quantity) / totalAdjQuote * totalAdjQuote : 0;
+          // 简化：每个产品按自身折后报价去税
+          const exTax = round2((adjPrice * p.quantity) / (1 + p.taxRate));
+          totalExTaxQuote += exTax;
+        }
+      }
+
+      const totalCost = round2(totalProductCost + personnelCost + travelCost);
+      const grossProfit = round2(totalExTaxQuote - totalCost);
+      const profitRate = totalExTaxQuote > 0 ? round2(grossProfit / totalExTaxQuote * 100) : 0;
+
+      // 生成警告
+      const warnings = [];
+      const settings = Store.get('settings', {});
+      if (profitRate < (settings.profitThreshold || 20)) {
+        warnings.push('毛利率低于阈值 ' + (settings.profitThreshold || 20) + '%');
+      }
+      // 检查折扣审批
+      for (const p of adjustedProducts) {
+        if (p.standardPrice > 0 && p.adjustedPrice && p.adjustedPrice < p.standardPrice) {
+          const discountPct = round2(p.adjustedPrice / p.standardPrice * 100);
+          if (p.approvalThreshold && discountPct < p.approvalThreshold) {
+            warnings.push('【' + p.name + '】折扣率 ' + discountPct + '% 低于审批阈值 ' + p.approvalThreshold + '%');
+          }
+        }
+      }
+
+      return { totalBaseQuote, totalAdjQuote, totalExTaxQuote, totalProductCost, totalCost, grossProfit, profitRate, warnings };
+    }
+  };
+
+  /* =========================== PRODUCT CENTER =========================== */
+  const ProductCenter = {
+    init() {
+      this.renderAll();
+    },
+    getProducts() { return Store.get('products', []); },
+    saveProducts(list) { Store.set('products', list); Store.checkSpace(); },
+    getPersonnel() { return Store.get('personnel', []); },
+    savePersonnel(list) { Store.set('personnel', list); Store.syncPersonnel(list); },
+    getRules() { return Store.get('rules', []); },
+    saveRules(list) { Store.set('rules', list); },
+
+    getSubCategories(cat) {
+      const map = {
+        '软件产品': ['外采软件', '自有软件'],
+        '硬件产品': ['拉曼', '中红外'],
+        '服务': ['服务'],
+        '人员差旅': ['人员差旅']
+      };
+      return map[cat] || [];
+    },
+
+    renderAll() {
+      this.renderProductTable();
+      this.renderPersonnelConfig();
+      this.renderRules();
+      // 差旅默认值
+      const tc = Store.get('travel_config', {});
+      const dftHotel = $('#dftHotelRate'); if (dftHotel) dftHotel.value = tc.hotelRate || 200;
+      const dftRound = $('#dftRoundTripRate'); if (dftRound) dftRound.value = tc.roundTripRate || 1500;
+      // 更新子类筛选
+      const cat = $('#productCatFilter')?.value || '';
+      const subSel = $('#productSubFilter');
+      if (subSel) {
+        subSel.innerHTML = '<option value="">全部子类</option>' + this.getSubCategories(cat).map(s => '<option value="' + s + '">' + s + '</option>').join('');
+      }
+    },
+
+    renderProductTable() {
+      const search = ($('#productSearch')?.value || '').toLowerCase();
+      const cat = $('#productCatFilter')?.value || '';
+      const sub = $('#productSubFilter')?.value || '';
+      let products = this.getProducts();
+      if (search) products = products.filter(p => p.name.toLowerCase().includes(search));
+      if (cat) products = products.filter(p => p.category === cat);
+      if (sub) products = products.filter(p => p.subCategory === sub);
+
+      const tbody = $('#productCenterBody');
+      if (!tbody) return;
+      if (products.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="10" class="sa-empty">暂无产品数据，点击"新增产品"添加</td></tr>';
+        return;
+      }
+      tbody.innerHTML = products.map(p => {
+        const tierInfo = (p.tieredPricing && p.tieredPricing.length > 0) ? ' 📊阶梯' : '';
+        return `<tr>
+          <td><strong>${p.name}</strong>${tierInfo}</td>
+          <td><span class="sa-tag blue">${p.category}</span></td>
+          <td>${p.subCategory || '-'}</td>
+          <td>${p.unit || '-'}</td>
+          <td class="text-right">${fmtMoney(p.costPrice)}</td>
+          <td class="text-right">${fmtMoney(p.standardPrice)}</td>
+          <td class="text-center">${(p.taxRate*100).toFixed(0)}%</td>
+          <td class="text-center">${p.discountMin || 80}%-${p.discountMax || 100}%</td>
+          <td class="text-center">${p.implementationDays || 0}</td>
+          <td>
+            ${Auth.canEditProducts() ? `
+            <button class="sa-btn sm" onclick="SalesAgent.ProductCenter.openEditModal('${p.id}')">✏️</button>
+            <button class="sa-btn sm danger" onclick="SalesAgent.ProductCenter.deleteProduct('${p.id}')">🗑️</button>
+            ` : '<span class="sa-tag gray">只读</span>'}
+          </td>
+        </tr>`;
+      }).join('');
+    },
+
+    openAddModal() {
+      $('#modalProductTitle').textContent = '新增产品';
+      $('#mpId').value = '';
+      $('#mpName').value = '';
+      $('#mpCategory').value = '';
+      $('#mpSubCategory').value = '';
+      $('#mpUnit').value = '';
+      $('#mpCostPrice').value = '';
+      $('#mpStandardPrice').value = '';
+      $('#mpTaxRate').value = '0.13';
+      $('#mpDiscountMin').value = '80';
+      $('#mpDiscountMax').value = '100';
+      $('#mpApprovalThreshold').value = '85';
+      $('#mpImplDays').value = '0';
+      $('#mpTieredPricing').innerHTML = '';
+      this.tierRows = [];
+      UI.openModal('modalProduct');
+    },
+
+    openEditModal(id) {
+      const p = this.getProducts().find(x => x.id === id);
+      if (!p) return;
+      $('#modalProductTitle').textContent = '编辑产品';
+      $('#mpId').value = p.id;
+      $('#mpName').value = p.name;
+      $('#mpCategory').value = p.category;
+      this.updateSubCatSelect(p.category);
+      $('#mpSubCategory').value = p.subCategory || '';
+      $('#mpUnit').value = p.unit || '';
+      $('#mpCostPrice').value = p.costPrice;
+      $('#mpStandardPrice').value = p.standardPrice;
+      $('#mpTaxRate').value = p.taxRate;
+      $('#mpDiscountMin').value = p.discountMin || 80;
+      $('#mpDiscountMax').value = p.discountMax || 100;
+      $('#mpApprovalThreshold').value = p.approvalThreshold || 85;
+      $('#mpImplDays').value = p.implementationDays || 0;
+      this.tierRows = p.tieredPricing ? [...p.tieredPricing] : [];
+      this.renderTierRows();
+      UI.openModal('modalProduct');
+    },
+
+    updateSubCatSelect(cat) {
+      const sel = $('#mpSubCategory');
+      if (!sel) return;
+      sel.innerHTML = '<option value="">请选择</option>' + this.getSubCategories(cat).map(s => '<option value="' + s + '">' + s + '</option>').join('');
+    },
+
+    tierRows: [],
+    addTierRow() {
+      this.tierRows.push({ min: this.tierRows.length * 3 + 1, max: (this.tierRows.length + 1) * 3, unitPrice: 0 });
+      this.renderTierRows();
+    },
+    removeTierRow(idx) {
+      this.tierRows.splice(idx, 1);
+      this.renderTierRows();
+    },
+    renderTierRows() {
+      const container = $('#mpTieredPricing');
+      if (!container) return;
+      container.innerHTML = this.tierRows.map((t, i) => `
+        <div class="sa-rule-item">
+          <span>第${i+1}阶</span>
+          <span style="font-size:12px;">起始</span><input class="sa-input small" value="${t.min}" type="number" onchange="SalesAgent.ProductCenter.tierRows[${i}].min=Number(this.value)">
+          <span style="font-size:12px;">结束</span><input class="sa-input small" value="${t.max}" type="number" onchange="SalesAgent.ProductCenter.tierRows[${i}].max=Number(this.value)">
+          <span style="font-size:12px;">单价</span><input class="sa-input small" value="${t.unitPrice}" type="number" step="0.01" onchange="SalesAgent.ProductCenter.tierRows[${i}].unitPrice=Number(this.value)">
+          <button class="sa-btn sm danger" onclick="SalesAgent.ProductCenter.removeTierRow(${i})">✕</button>
+        </div>
+      `).join('') || '<div style="color:var(--gray-400);font-size:13px;">暂无阶梯配置</div>';
+    },
+
+    saveProduct() {
+      const id = $('#mpId').value;
+      const name = $('#mpName').value.trim();
+      const category = $('#mpCategory').value;
+      if (!name || !category) { UI.toast('请填写产品名称和分类', 'error'); return; }
+      // 强制：建模服务归类到服务
+      let finalCat = category;
+      if (name.includes('建模') && category !== '服务') {
+        finalCat = '服务';
+        UI.toast('⚠️ "建模服务"已强制归类到"服务"大类', 'warning');
+      }
+      const product = {
+        id: id || uid(),
+        name,
+        category: finalCat,
+        subCategory: $('#mpSubCategory').value,
+        unit: $('#mpUnit').value,
+        taxRate: parseFloat($('#mpTaxRate').value),
+        costPrice: parseFloat($('#mpCostPrice').value) || 0,
+        standardPrice: parseFloat($('#mpStandardPrice').value) || 0,
+        discountMin: parseFloat($('#mpDiscountMin').value) || 80,
+        discountMax: parseFloat($('#mpDiscountMax').value) || 100,
+        approvalThreshold: parseFloat($('#mpApprovalThreshold').value) || 85,
+        implementationDays: parseInt($('#mpImplDays').value) || 0,
+        tieredPricing: this.tierRows.filter(t => t.unitPrice > 0),
+        historicalPrices: id ? (this.getProducts().find(p => p.id === id)?.historicalPrices || []) : []
+      };
+      const products = this.getProducts();
+      const idx = products.findIndex(p => p.id === product.id);
+      if (idx >= 0) products[idx] = product; else products.unshift(product);
+      this.saveProducts(products);
+      UI.closeModal('modalProduct');
+      this.renderProductTable();
+      DataManager.refreshAllStorageUI();
+      UI.toast('✅ 产品已保存', 'success');
+      Store.syncProducts(this.getProducts());  // 同步到后端数据库
+      // 派发事件
+      window.dispatchEvent(new CustomEvent('sa:product-updated'));
+    },
+
+    deleteProduct(id) {
+      if (!UI.confirm('确认删除该产品？此操作不可恢复。')) return;
+      const products = this.getProducts().filter(p => p.id !== id);
+      this.saveProducts(products);
+      this.renderProductTable();
+      DataManager.refreshAllStorageUI();
+      UI.toast('产品已删除', 'info');
+      Store.syncProducts(this.getProducts());  // 同步到后端数据库
+      window.dispatchEvent(new CustomEvent('sa:product-updated'));
+    },
+
+    renderPersonnelConfig() {
+      const list = this.getPersonnel();
+      const tbody = $('#personnelConfigBody');
+      if (!tbody) return;
+      tbody.innerHTML = list.map((p, i) => `
+        <tr>
+          <td><input class="sa-input" value="${p.type}" onchange="SalesAgent.ProductCenter.updatePersonnel(${i},'type',this.value)"></td>
+          <td><input class="sa-input small" type="number" value="${p.dailyRate}" onchange="SalesAgent.ProductCenter.updatePersonnel(${i},'dailyRate',Number(this.value))"></td>
+          <td><button class="sa-btn sm danger" onclick="SalesAgent.ProductCenter.deletePersonnel(${i})">✕</button></td>
+        </tr>
+      `).join('');
+    },
+
+    addPersonnelType() {
+      const list = this.getPersonnel();
+      list.push({ id: uid(), type: '新类型', dailyRate: 1000 });
+      this.savePersonnel(list);
+      this.renderPersonnelConfig();
+    },
+
+    updatePersonnel(idx, field, value) {
+      const list = this.getPersonnel();
+      list[idx][field] = value;
+      this.savePersonnel(list);
+    },
+
+    deletePersonnel(idx) {
+      const list = this.getPersonnel();
+      list.splice(idx, 1);
+      this.savePersonnel(list);
+      this.renderPersonnelConfig();
+    },
+
+    saveTravelConfig() {
+      const dftHotel = $('#dftHotelRate'), dftRound = $('#dftRoundTripRate');
+      const config = {
+        hotelRate: dftHotel ? parseFloat(dftHotel.value) || 200 : 200,
+        roundTripRate: dftRound ? parseFloat(dftRound.value) || 1500 : 1500
+      };
+      Store.set('travel_config', config);
+      Store.syncTravelConfig(config);
+    },
+
+    renderRules() {
+      const rules = this.getRules();
+      const products = this.getProducts();
+      const container = $('#rulesList');
+      if (!container) return;
+      if (rules.length === 0) {
+        container.innerHTML = '<div style="color:var(--gray-400);font-size:13px;padding:12px;">暂无数量关联规则</div>';
+        return;
+      }
+      container.innerHTML = rules.map((r, i) => {
+        const prod = products.find(p => p.id === r.targetProductId);
+        const sign = r.ratio > 0 ? '÷' : '×';
+        const absRatio = Math.abs(r.ratio);
+        const desc = r.ratio > 0 ? `ceil(参数值 ÷ ${absRatio})` : `参数值 × ${absRatio}`;
+        return `<div class="sa-rule-item">
+          <strong>${r.name}</strong>
+          <span class="sep">|</span> 目标: ${prod ? prod.name : '(未指定)'}
+          <span class="sep">|</span> 参数: "${r.sourceParam}"
+          <span class="sep">|</span> ${sign} ${absRatio}
+          <span class="sep">|</span> ${r.roundMethod}
+          <span class="sa-tag gray">${desc}</span>
+          <span style="flex:1;"></span>
+          <button class="sa-btn sm" onclick="SalesAgent.ProductCenter.openEditRule('${r.id}')">✏️</button>
+          <button class="sa-btn sm danger" onclick="SalesAgent.ProductCenter.deleteRule(${i})">✕</button>
+        </div>`;
+      }).join('');
+    },
+
+    openRuleModal() {
+      $('#modalRuleTitle').textContent = '新增数量规则';
+      $('#mrId').value = '';
+      $('#mrName').value = '';
+      $('#mrParam').value = '';
+      $('#mrRatio').value = '';
+      $('#mrRound').value = 'ceil';
+      const sel = $('#mrTargetProduct');
+      if (sel) {
+        sel.innerHTML = '<option value="">请选择</option>' + this.getProducts().map(p => '<option value="' + p.id + '">' + p.name + '</option>').join('');
+      }
+      UI.openModal('modalRule');
+    },
+
+    openEditRule(id) {
+      const r = this.getRules().find(x => x.id === id);
+      if (!r) return;
+      $('#modalRuleTitle').textContent = '编辑数量规则';
+      $('#mrId').value = r.id;
+      $('#mrName').value = r.name;
+      $('#mrParam').value = r.sourceParam;
+      $('#mrRatio').value = r.ratio;
+      $('#mrRound').value = r.roundMethod;
+      const sel = $('#mrTargetProduct');
+      if (sel) {
+        sel.innerHTML = '<option value="">请选择</option>' + this.getProducts().map(p => '<option value="' + p.id + '" ' + (p.id === r.targetProductId ? 'selected' : '') + '>' + p.name + '</option>').join('');
+      }
+      UI.openModal('modalRule');
+    },
+
+    saveRule() {
+      const id = $('#mrId').value;
+      const name = $('#mrName').value.trim();
+      if (!name) { UI.toast('请填写规则名称', 'error'); return; }
+      const rule = {
+        id: id || uid(),
+        name,
+        targetProductId: $('#mrTargetProduct').value,
+        sourceParam: $('#mrParam').value.trim(),
+        ratio: parseFloat($('#mrRatio').value) || 0,
+        roundMethod: $('#mrRound').value
+      };
+      const rules = this.getRules();
+      const idx = rules.findIndex(r => r.id === rule.id);
+      if (idx >= 0) rules[idx] = rule; else rules.push(rule);
+      this.saveRules(rules);
+      UI.closeModal('modalRule');
+      this.renderRules();
+      UI.toast('✅ 规则已保存', 'success');
+      Store.syncRules(this.getRules());
+    },
+
+    deleteRule(idx) {
+      const rules = this.getRules();
+      rules.splice(idx, 1);
+      this.saveRules(rules);
+      this.renderRules();
+      UI.toast('规则已删除', 'info');
+      Store.syncRules(this.getRules());
+    },
+
+    // 导入导出
+    importProducts() { UI.openModal('modalImport'); },
+
+    handleFileImport(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const data = JSON.parse(e.target.result);
+          $('#importJsonData').value = JSON.stringify(data, null, 2);
+        } catch (err) {
+          UI.toast('文件解析失败：' + err.message, 'error');
+        }
+      };
+      reader.readAsText(file);
+    },
+
+    doImport() {
+      try {
+        const data = JSON.parse($('#importJsonData').value);
+        const arr = Array.isArray(data) ? data : (data.products || data);
+        if (!Array.isArray(arr) || arr.length === 0) { UI.toast('没有有效数据可导入', 'error'); return; }
+        const existing = this.getProducts();
+        const merged = [...existing];
+        let added = 0;
+        for (const item of arr) {
+          if (!item.name) continue;
+          item.id = item.id || uid();
+          item.category = item.category || '服务';
+          item.taxRate = item.taxRate || 0.06;
+          item.costPrice = item.costPrice || 0;
+          item.standardPrice = item.standardPrice || 0;
+          merged.unshift(item);
+          added++;
+        }
+        this.saveProducts(merged);
+        UI.closeModal('modalImport');
+        this.renderProductTable();
+        UI.toast('✅ 成功导入 ' + added + ' 个产品', 'success');
+      } catch (err) {
+        UI.toast('JSON 格式错误：' + err.message, 'error');
+      }
+    },
+
+    exportProducts() {
+      const products = this.getProducts();
+      const json = JSON.stringify(products, null, 2);
+      const blob = new Blob([json], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'sac_products_' + new Date().toISOString().slice(0, 10) + '.json';
+      a.click();
+      URL.revokeObjectURL(url);
+      UI.toast('✅ 产品数据已导出', 'success');
+    },
+
+    /** 下载 Excel 导入模板 */
+    downloadTemplate() {
+      if (!Auth.token) { UI.toast('请先登录', 'error'); return; }
+      const a = document.createElement('a');
+      a.href = API_BASE + '/api/products/template?token=' + encodeURIComponent(Auth.token);
+      a.download = '产品导入模板.xlsx';
+      a.click();
+      UI.toast('✅ 模板下载中...', 'success');
+    },
+
+    /** 处理 Excel 批量导入 */
+    async handleExcelImport(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      if (!file.name.endsWith('.xlsx') && !file.name.endsWith('.xls')) {
+        UI.toast('仅支持 .xlsx 或 .xls 格式', 'error');
+        return;
+      }
+      UI.toast('📤 正在导入 ' + file.name + '...', 'info');
+      const formData = new FormData();
+      formData.append('file', file);
+      try {
+        const res = await Auth.authFetch(API_BASE + '/api/products/import-excel', {
+          method: 'POST',
+          body: formData,
+          headers: {}  // 让浏览器自动设置 Content-Type: multipart/form-data
+        });
+        const data = await res.json();
+        if (data.ok) {
+          let msg = '✅ 成功导入 ' + data.imported + ' 个产品';
+          if (data.errors && data.errors.length > 0) {
+            msg += '，' + data.errors.length + ' 条警告';
+            console.warn('导入警告:', data.errors);
+          }
+          UI.toast(msg, 'success');
+          this.renderProductTable();
+          DataManager.refreshAllStorageUI();
+          Store.syncProducts(this.getProducts());
+        } else {
+          UI.toast('导入失败: ' + (data.error || '未知错误'), 'error');
+        }
+      } catch (e) {
+        UI.toast('导入失败: ' + e.message, 'error');
+      }
+      // 重置 input 以便重新选择同一文件
+      event.target.value = '';
+    }
+  };
+
+  /* =========================== APPROVAL CENTER =========================== */
+  const ApprovalCenter = {
+    /** 加载待审批列表 */
+    async load() {
+      // 管理端不显示审批中心，审批由 manager 在销售端处理
+      $('#approvalCenter').style.display = 'none';
+      return;
+      try {
+        const res = await Auth.authFetch(API_BASE + '/api/approvals/pending');
+        const list = await res.json();
+        this._render(list);
+      } catch (e) {
+        console.error('加载审批列表失败', e);
+      }
+    },
+
+    _render(list) {
+      const container = $('#approvalList');
+      const badge = $('#pendingCount');
+      if (!container) return;
+
+      if (!Array.isArray(list) || list.length === 0) {
+        container.innerHTML = '<div class="sa-empty"><div class="icon">🎉</div><div class="text">暂无待审批项目</div></div>';
+        if (badge) badge.style.display = 'none';
+        return;
+      }
+
+      if (badge) {
+        badge.textContent = list.length + ' 条待审批';
+        badge.style.display = 'inline-block';
+      }
+
+      container.innerHTML = list.map(a => {
+        const pm = a.profitMargin || {};
+        const rate = pm.profitRate || 0;
+        const rateColor = rate >= 20 ? 'var(--success)' : 'var(--danger)';
+        return `
+        <div style="background:var(--gray-25);border:1px solid var(--gray-100);border-radius:var(--radius);padding:14px 16px;margin-bottom:10px;">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;">
+            <div style="flex:1;min-width:200px;">
+              <div style="font-weight:600;font-size:var(--font-base);">📋 ${a.projectName}</div>
+              <div style="font-size:var(--font-sm);color:var(--gray-500);margin-top:4px;">
+                👤 ${a.customerName || '-'} &nbsp;|&nbsp; 提交人：${a.submitterName || '-'} &nbsp;|&nbsp; ${new Date(a.submittedAt).toLocaleString('zh-CN')}
+              </div>
+              <div style="font-size:var(--font-sm);margin-top:6px;">
+                💰 报价：<strong>${fmtMoney(a.adjustedQuote)}</strong>
+                &nbsp;|&nbsp; 毛利率：<strong style="color:${rateColor};">${fmtPercent(rate)}</strong>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <button class="sa-btn success sm" onclick="SalesAgent.ApprovalCenter.approve('${a.id}')">✅ 通过</button>
+              <button class="sa-btn danger sm" onclick="SalesAgent.ApprovalCenter.reject('${a.id}')">❌ 驳回</button>
+            </div>
+          </div>
+        </div>`;
+      }).join('');
+    },
+
+    async approve(aid) {
+      const comment = prompt('审批通过 — 可输入备注建议（选填）：');
+      if (comment === null) return; // 用户点了取消
+      const now = new Date().toLocaleString('zh-CN');
+      const reviewer = Auth.currentUser?.displayName || '未知';
+      try {
+        const res = await Auth.authFetch(API_BASE + '/api/approvals/' + aid + '/approve', {
+          method: 'POST',
+          body: { reason: (comment || '').trim() }
+        });
+        const data = await res.json();
+        if (data.ok) {
+          const msg = comment ? `✅ 审批通过（附言：${comment.trim()}）` : '✅ 审批已通过';
+          UI.toast(`${msg} — ${reviewer} · ${now}`, 'success');
+          this.load();
+          ProjectRecords.render();
+        } else {
+          UI.toast(data.error || '操作失败', 'error');
+        }
+      } catch (e) {
+        UI.toast('操作失败: ' + e.message, 'error');
+      }
+    },
+
+    async reject(aid) {
+      const reason = prompt('驳回审批 — 请输入驳回理由（必填）：');
+      if (!reason || !reason.trim()) return;
+      try {
+        const res = await Auth.authFetch(API_BASE + '/api/approvals/' + aid + '/reject', {
+          method: 'POST',
+          body: { reason: reason.trim() }
+        });
+        const data = await res.json();
+        if (data.ok) {
+          const now = new Date().toLocaleString('zh-CN');
+          const reviewer = Auth.currentUser?.displayName || '未知';
+          UI.toast(`❌ 已驳回 — ${reviewer} · ${now}`, 'info');
+          this.load();
+          ProjectRecords.render();
+        } else {
+          UI.toast(data.error || '操作失败', 'error');
+        }
+      } catch (e) {
+        UI.toast('操作失败: ' + e.message, 'error');
+      }
+    }
+  };
+
+  /* =========================== PURCHASE TRACKER =========================== */
+  const PurchaseTracker = {
+    showAddForm() {
+      const form = $('#purchaseAddForm');
+      if (form) {
+        form.style.display = form.style.display === 'none' ? 'block' : 'none';
+        if (form.style.display === 'block') {
+          $('#ppDate').value = new Date().toISOString().slice(0, 10);
+        }
+      }
+    },
+
+    async saveRecord() {
+      const name = $('#ppProductName')?.value.trim();
+      const price = parseFloat($('#ppUnitPrice')?.value);
+      if (!name || !price) { UI.toast('请填写产品名称和单价', 'error'); return; }
+      try {
+        const res = await Auth.authFetch(API_BASE + '/api/purchases', {
+          method: 'POST',
+          body: {
+            productName: name,
+            unitPrice: price,
+            quantity: parseFloat($('#ppQuantity')?.value) || 1,
+            supplier: $('#ppSupplier')?.value || '',
+            purchaseDate: $('#ppDate')?.value || '',
+            source: 'manual'
+          }
+        });
+        const data = await res.json();
+        if (data.ok) {
+          UI.toast('✅ 采购记录已保存', 'success');
+          $('#purchaseAddForm').style.display = 'none';
+          $('#ppProductName').value = '';
+          $('#ppUnitPrice').value = '';
+          this.loadSuggestions();
+        } else {
+          UI.toast(data.error || '保存失败', 'error');
+        }
+      } catch (e) { UI.toast('保存失败: ' + e.message, 'error'); }
+    },
+
+    async loadSuggestions() {
+      const container = $('#purchaseSuggestions');
+      const recordsEl = $('#purchaseRecords');
+      if (!container) return;
+      container.style.display = 'block';
+      container.innerHTML = '<div style="text-align:center;padding:20px;color:var(--gray-400);">加载中...</div>';
+      try {
+        const res = await Auth.authFetch(API_BASE + '/api/purchases/suggestions');
+        const list = await res.json();
+
+        // 同时加载最近记录
+        const recRes = await Auth.authFetch(API_BASE + '/api/purchases?limit=5');
+        const records = await recRes.json();
+        if (recordsEl && records.length > 0) {
+          recordsEl.innerHTML = '<div style="font-weight:600;margin-top:12px;">📋 最近采购记录：</div>' +
+            records.map(r => `
+              <div style="display:flex;gap:16px;font-size:var(--font-sm);padding:4px 0;border-bottom:1px solid var(--gray-100);">
+                <span>${r.productName}</span>
+                <span>¥${r.unitPrice.toLocaleString()}</span>
+                <span style="color:var(--gray-400);">${r.purchaseDate || '-'}</span>
+                <span class="sa-tag gray" style="font-size:10px;">${r.source || ''}</span>
+              </div>
+            `).join('');
+        }
+
+        if (list.length === 0) {
+          container.innerHTML = '<div class="sa-empty"><div class="icon">✅</div><div class="text">所有产品价格与近期采购价基本一致，无需更新</div></div>';
+          return;
+        }
+
+        container.innerHTML = `
+          <div style="font-weight:600;margin-bottom:8px;">📊 价格更新建议（近3次采购均价 vs 当前报价，差异>10%）：</div>
+          ${list.map(s => {
+            const upClass = s.diffPct > 0 ? 'color:var(--danger);' : 'color:var(--success);';
+            const arrow = s.diffPct > 0 ? '📈' : '📉';
+            return `
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 14px;margin-bottom:6px;background:var(--gray-25);border-radius:var(--radius);border:1px solid var(--gray-100);gap:12px;flex-wrap:wrap;">
+              <div style="flex:1;min-width:160px;">
+                <strong>${s.productName}</strong>
+                <div style="font-size:var(--font-sm);color:var(--gray-500);">
+                  当前报价：¥${s.currentPrice.toLocaleString()} →
+                  <span style="${upClass}font-weight:600;">¥${s.recentAvgPrice.toLocaleString()} ${arrow}${Math.abs(s.diffPct)}%</span>
+                </div>
+                <div style="font-size:var(--font-xs);color:var(--gray-400);">
+                  近${s.recentCount}次采购：${s.recentPrices.map(p=>'¥'+p.toLocaleString()).join(' / ')} | 最近：${s.lastPurchaseDate}
+                </div>
+              </div>
+              <button class="sa-btn sm success" onclick="SalesAgent.PurchaseTracker.applyOne('${s.productId}', ${s.recentAvgPrice}, ${s.currentCost})">✅ 更新报价</button>
+            </div>`;
+          }).join('')}
+          <button class="sa-btn primary" style="margin-top:8px;" onclick="SalesAgent.PurchaseTracker.applyAll()">📦 一键更新全部</button>
+        `;
+      } catch (e) {
+        container.innerHTML = '<div style="color:var(--danger);">加载失败: ' + e.message + '</div>';
+      }
+    },
+
+    async applyOne(productId, newPrice, newCost) {
+      if (!confirm(`确认将产品报价更新为 ¥${newPrice.toLocaleString()}？`)) return;
+      try {
+        const res = await Auth.authFetch(API_BASE + '/api/purchases/apply', {
+          method: 'POST',
+          body: { updates: [{ productId, newPrice, newCost }] }
+        });
+        const data = await res.json();
+        if (data.ok) {
+          UI.toast('✅ 价格已更新', 'success');
+          ProductCenter.renderProductTable();
+          this.loadSuggestions();
+        }
+      } catch (e) { UI.toast('更新失败', 'error'); }
+    },
+
+    async applyAll() {
+      // 从DOM中读取所有建议
+      const container = $('#purchaseSuggestions');
+      const buttons = container.querySelectorAll('button.sa-btn.sm.success');
+      if (buttons.length === 0) { UI.toast('没有需要更新的项目', 'warning'); return; }
+      if (!confirm(`确认一键更新全部 ${buttons.length} 个产品的报价？`)) return;
+      // 重新从API获取建议并全部应用
+      try {
+        const res = await Auth.authFetch(API_BASE + '/api/purchases/suggestions');
+        const list = await res.json();
+        const updates = list.map(s => ({ productId: s.productId, newPrice: s.recentAvgPrice, newCost: s.currentCost }));
+        const applyRes = await Auth.authFetch(API_BASE + '/api/purchases/apply', {
+          method: 'POST',
+          body: { updates }
+        });
+        const data = await applyRes.json();
+        if (data.ok) {
+          UI.toast(`✅ 已更新 ${data.updated} 个产品`, 'success');
+          ProductCenter.renderProductTable();
+          this.loadSuggestions();
+        }
+      } catch (e) { UI.toast('更新失败', 'error'); }
+    }
+  };
+
+  /* =========================== QUOTE BUILDER =========================== */
+  const QuoteBuilder = {
+    products: [],  // [{id, productId, name, category, subCategory, unit, quantity, standardPrice, adjustedPrice, taxRate, costPrice, discountMin, discountMax, approvalThreshold, isCustom, tieredPricing}]
+    personnel: [
+      { id: uid(), type: '研发工程师', count: 0, days: 0, rate: 1500 },
+      { id: uid(), type: '实施工程师', count: 0, days: 0, rate: 1000 }
+    ],
+
+    init() {
+      // Bind personnel input handlers
+      const self = this;
+      $('#personnelBody').addEventListener('input', function(e) {
+        if (e.target.classList.contains('personnel-input')) {
+          self.refreshCostPreview();
+        }
+      });
+      // Bind travel input handlers
+      $$('.travel-input').forEach(el => el.addEventListener('input', () => self.refreshCostPreview()));
+      // Bind product table inputs
+      $('#quoteProductBody').addEventListener('input', function(e) {
+        if (e.target.classList.contains('qp-input')) {
+          self.refreshCostPreview();
+        }
+      });
+      // Customer preference
+      $('#customerName').addEventListener('input', function() {
+        self.loadCustomerPreference(this.value);
+      });
+      this.refreshCostPreview();
+    },
+
+    /** 对话式解析（增强版：模糊匹配 + 多动词 + 数量推理 + 追问） */
+    parseChat() {
+      const text = $('#chatInput').value.trim();
+      if (!text) { UI.toast('请输入方案描述', 'warning'); return; }
+
+      const productDB = ProductCenter.getProducts();
+      const rules = ProductCenter.getRules();
+
+      // ===== Step 1: 提取所有"数量+单位"片段 =====
+      const unitChars = '台个套股年次米项只件组';
+      const quantPattern = new RegExp('([配加需采购配置要买用部署]{0,2})(\\d+)\\s*[' + unitChars + ']\\s*([^，,。.；;、\\s]{1,15})', 'g');
+      const quantMatches = [];
+      let qm;
+      while ((qm = quantPattern.exec(text)) !== null) {
+        quantMatches.push({ verb: qm[1], quantity: parseInt(qm[2]), keyword: qm[3], full: qm[0] });
+      }
+
+      // 反向模式: 产品名 + 数量 + 单位
+      const revPattern = new RegExp('([^，,。.；;、\\s]{1,15})\\s*(\\d+)\\s*[' + unitChars + ']', 'g');
+      while ((qm = revPattern.exec(text)) !== null) {
+        // 避免重复
+        if (!quantMatches.some(m => m.full.includes(qm[0]) || qm[0].includes(m.full))) {
+          quantMatches.push({ verb: '', quantity: parseInt(qm[2]), keyword: qm[1], full: qm[0] });
+        }
+      }
+
+      // ===== Step 2: 提取参数（物料股数、天数、人数等） =====
+      const paramExtracts = {};
+      const paramPatterns = [
+        { re: /(\d+)\s*股\s*物料/, key: '物料' },
+        { re: /物料\s*(\d+)\s*股/, key: '物料' },
+        { re: /检测\s*(\d+)\s*股/, key: '物料' },
+        { re: /(\d+)\s*人\s*(团队|实施|出差)/, key: '人数' },
+        { re: /实施\s*(\d+)\s*天/, key: '天数' },
+        { re: /(\d+)\s*天\s*(实施|工期)/, key: '天数' },
+      ];
+      for (const pp of paramPatterns) {
+        const m = text.match(pp.re);
+        if (m && !paramExtracts[pp.key]) {
+          paramExtracts[pp.key] = parseInt(m[1]);
+        }
+      }
+
+      // ===== Step 3: 构建产品关键词索引并匹配 =====
+      // 为每个产品拆解关键词
+      const buildKeywords = (name) => {
+        const kw = new Set();
+        kw.add(name);
+        // 去掉括号内容
+        const clean = name.replace(/[（(][^)）]*[)）]/g, '').trim();
+        kw.add(clean);
+        // 按常见切分词拆分
+        const parts = clean.split(/(?:分析|检测|服务|软件|报价|系统)/g).filter(Boolean);
+        parts.forEach(p => { if (p.length >= 2) kw.add(p); });
+        // 2-4字滑动窗口
+        for (let len = 2; len <= Math.min(4, clean.length); len++) {
+          for (let i = 0; i <= clean.length - len; i++) {
+            const sub = clean.substring(i, i + len);
+            if (sub.length >= 2 && !/^[的了在是和]/ .test(sub)) kw.add(sub);
+          }
+        }
+        return [...kw];
+      };
+
+      // 为每个产品计算匹配分数
+      const scored = productDB.map(prod => {
+        const keywords = buildKeywords(prod.name);
+        let score = 0;
+        let matchedKW = '';
+        for (const kw of keywords) {
+          if (kw.length < 2) continue;
+          if (text.includes(kw)) {
+            const bonus = kw.length >= 4 ? 3 : kw.length >= 3 ? 2 : 1;
+            score += bonus;
+            if (kw.length > matchedKW.length) matchedKW = kw;
+          }
+        }
+        // 子类/分类匹配加分
+        if (prod.subCategory && text.includes(prod.subCategory)) score += 2;
+        if (prod.category && text.includes(prod.category)) score += 1;
+        return { ...prod, score, matchedKW };
+      });
+
+      // 按分数排序，阈值 >= 2 视为匹配
+      const candidates = scored.filter(s => s.score >= 2).sort((a, b) => b.score - a.score);
+
+      // ===== Step 4: 解析数量 =====
+      const resolved = [];
+      const usedNames = new Set();
+
+      for (const cand of candidates) {
+        if (usedNames.has(cand.id)) continue;
+
+        let quantity = 1;
+        let qSource = '默认';
+
+        // 先尝试从 quantityMatches 中找
+        for (const qm of quantMatches) {
+          if (cand.name.includes(qm.keyword) || qm.keyword.includes(cand.matchedKW) ||
+              (cand.matchedKW && qm.keyword.includes(cand.matchedKW))) {
+            quantity = qm.quantity;
+            qSource = '数量提取';
+            break;
+          }
+        }
+
+        // 如果没有直接数量，尝试子类/分类匹配
+        if (quantity === 1) {
+          for (const qm of quantMatches) {
+            if (cand.subCategory && qm.keyword.includes(cand.subCategory)) {
+              quantity = qm.quantity;
+              qSource = '子类匹配';
+              break;
+            }
+            if (cand.category && qm.keyword.includes(cand.category)) {
+              quantity = qm.quantity;
+              qSource = '分类匹配';
+              break;
+            }
+          }
+        }
+
+        // 应用数量规则
+        for (const rule of rules) {
+          if ((rule.targetProductId === cand.id || !rule.targetProductId) &&
+              paramExtracts[rule.sourceParam] !== undefined) {
+            const ruleQty = QuoteEngine.calcRuleQuantity(
+              paramExtracts[rule.sourceParam], rule.ratio, rule.roundMethod
+            );
+            if (ruleQty > quantity) {
+              quantity = ruleQty;
+              qSource = '规则(' + rule.name + ')';
+            }
+          }
+        }
+
+        resolved.push({ ...cand, quantity, qSource });
+        usedNames.add(cand.id);
+      }
+
+      // ===== Step 5: 处理歧义（多匹配 / 无匹配） =====
+      const ambiguous = [];  // 同一关键词匹配多个产品
+      const keywordMap = new Map();
+      for (const r of resolved) {
+        if (r.matchedKW) {
+          if (!keywordMap.has(r.matchedKW)) keywordMap.set(r.matchedKW, []);
+          keywordMap.get(r.matchedKW).push(r);
+        }
+      }
+      for (const [kw, prods] of keywordMap) {
+        if (prods.length > 1 && kw.length <= 3) {
+          ambiguous.push({ keyword: kw, products: prods });
+        }
+      }
+
+      // 检测未匹配的 quantityMatches
+      const unmatched = [];
+      for (const qm of quantMatches) {
+        const hasMatch = resolved.some(r =>
+          r.name.includes(qm.keyword) || qm.keyword.includes(r.matchedKW) ||
+          (r.subCategory && qm.keyword.includes(r.subCategory))
+        );
+        if (!hasMatch && qm.keyword.length >= 2) {
+          // 尝试模糊搜索最接近的产品
+          const close = productDB.filter(p => {
+            const dist = this._strSimilarity(qm.keyword, p.name);
+            return dist > 0.4;
+          }).sort((a, b) => {
+            return this._strSimilarity(qm.keyword, b.name) - this._strSimilarity(qm.keyword, a.name);
+          }).slice(0, 3);
+          unmatched.push({ ...qm, suggestions: close });
+        }
+      }
+
+      // ===== Step 6: 人员/差旅自动提取 =====
+      const personnelHints = {};
+      if (paramExtracts['人数']) {
+        personnelHints.people = paramExtracts['人数'];
+      }
+      if (paramExtracts['天数']) {
+        personnelHints.days = paramExtracts['天数'];
+      }
+      // "X人团队" 模式
+      const teamMatch = text.match(/(\d+)\s*人\s*(团队|小组|实施)/);
+      if (teamMatch && !personnelHints.people) {
+        personnelHints.people = parseInt(teamMatch[1]);
+      }
+      // "实施Y天"
+      const daysMatch = text.match(/实施\s*(\d+)\s*天/);
+      if (daysMatch && !personnelHints.days) {
+        personnelHints.days = parseInt(daysMatch[1]);
+      }
+
+      // ===== Step 7: 构建产品列表 =====
+      const uniqueResolved = [];
+      const seenIds = new Set();
+      for (const r of resolved) {
+        if (!seenIds.has(r.id)) {
+          seenIds.add(r.id);
+          uniqueResolved.push(r);
+        }
+      }
+
+      this.products = uniqueResolved.map(m => ({
+        id: uid(),
+        productId: m.id,
+        name: m.name,
+        category: m.category,
+        subCategory: m.subCategory,
+        unit: m.unit,
+        quantity: m.quantity,
+        standardPrice: m.standardPrice,
+        adjustedPrice: QuoteEngine.getEffectiveUnitPrice(m.tieredPricing, m.quantity, m.standardPrice),
+        taxRate: m.taxRate,
+        costPrice: m.costPrice,
+        discountMin: m.discountMin,
+        discountMax: m.discountMax,
+        approvalThreshold: m.approvalThreshold,
+        isCustom: false,
+        tieredPricing: m.tieredPricing || [],
+        _effPrice: QuoteEngine.getEffectiveUnitPrice(m.tieredPricing, m.quantity, m.standardPrice),
+        _discountPct: 100
+      }));
+
+      // ===== Step 8: 渲染结果 =====
+      this._renderParseResult(uniqueResolved, unmatched, ambiguous, personnelHints, quantMatches);
+
+      // 应用人员提示
+      if (personnelHints.people && this.personnel.length > 0) {
+        this.personnel[0].count = personnelHints.people;
+        if (personnelHints.days) this.personnel[0].days = personnelHints.days;
+      }
+      if (personnelHints.days && $('#travelDays')) {
+        $('#travelDays').value = personnelHints.days;
+      }
+      // 触发差旅输入事件
+      $$('.travel-input').forEach(el => el.dispatchEvent(new Event('input')));
+
+      this.renderProductTable();
+      this.refreshCostPreview();
+
+      const total = uniqueResolved.length;
+      const un = unmatched.length;
+      const amb = ambiguous.length;
+      let msg = '';
+      if (total > 0) msg += '✅ 匹配 ' + total + ' 个产品';
+      if (un > 0) msg += '，' + un + ' 个未识别';
+      if (amb > 0) msg += '，' + amb + ' 处待确认';
+      if (total > 0 || un > 0 || amb > 0) {
+        UI.toast(msg, total > 0 ? 'success' : 'warning');
+      } else {
+        UI.toast('未识别到产品，请尝试更详细的描述', 'warning');
+      }
+    },
+
+    /** 字符串相似度（简化 Levenshtein 比值） */
+    _strSimilarity(a, b) {
+      const longer = a.length > b.length ? a : b;
+      const shorter = a.length > b.length ? b : a;
+      if (longer.length === 0) return 1.0;
+      if (shorter.length === 0) return 0;
+      // 使用包含关系作为快速判断
+      if (longer.includes(shorter)) return 0.8;
+      if (shorter.includes(longer)) return 0.7;
+      // 计算公共子序列比例
+      let common = 0;
+      const sSet = new Set(shorter.split(''));
+      for (const c of longer) {
+        if (sSet.has(c)) common++;
+      }
+      return common / longer.length;
+    },
+
+    /** 渲染解析结果（含追问UI） */
+    _renderParseResult(matched, unmatched, ambiguous, personnelHints, quantMatches) {
+      const container = $('#parsedResult');
+      let html = '';
+
+      // 匹配结果
+      if (matched.length > 0) {
+        html += '<div style="font-weight:600;font-size:13px;margin-bottom:6px;">✅ 匹配到以下产品：</div>';
+        html += matched.map(m => {
+          const tierBadge = (m.tieredPricing && m.tieredPricing.length > 0) ? ' 📊' : '';
+          return '<div class="sa-parsed-item">' +
+            '✅ <strong>' + m.name + '</strong>' + tierBadge +
+            ' ×' + m.quantity + ' ' + m.unit +
+            ' <span style="font-size:11px;color:var(--gray-400);">(' + m.qSource + ')</span>' +
+            ' | 单价 ' + fmtMoney(m.standardPrice) +
+            (m.score < 4 ? ' <span class="sa-tag yellow" style="font-size:10px;">低置信度</span>' : '') +
+            '</div>';
+        }).join('');
+      }
+
+      // 歧义提示（可点击追问）
+      if (ambiguous.length > 0) {
+        html += '<div style="font-weight:600;font-size:13px;margin:10px 0 6px;color:var(--warning);">⚠️ 以下关键词匹配到多个产品，请确认：</div>';
+        for (const amb of ambiguous) {
+          html += '<div style="margin-bottom:6px;padding:8px;background:var(--warning-light);border-radius:6px;">';
+          html += '<div style="font-size:12px;font-weight:600;margin-bottom:4px;">关键词 "<span style="color:var(--danger);">' + amb.keyword + '</span>" 匹配到：</div>';
+          for (const p of amb.products) {
+            html += '<label style="display:inline-flex;align-items:center;gap:4px;margin-right:12px;font-size:13px;cursor:pointer;">' +
+              '<input type="checkbox" checked data-pid="' + p.id + '" onchange="SalesAgent.QuoteBuilder._toggleAmbiguous(this)"> ' +
+              p.name + '</label>';
+          }
+          html += '</div>';
+        }
+      }
+
+      // 未匹配
+      if (unmatched.length > 0) {
+        html += '<div style="font-weight:600;font-size:13px;margin:10px 0 6px;">❓ 未识别到匹配产品：</div>';
+        for (const u of unmatched) {
+          html += '<div class="sa-parsed-item unmatched">';
+          html += '❓ <strong>' + u.keyword + '</strong> ×' + u.quantity + ' — ';
+          if (u.suggestions && u.suggestions.length > 0) {
+            html += '<span style="font-size:12px;">是否指：</span>';
+            for (const s of u.suggestions) {
+              html += ' <button class="sa-btn sm" style="margin:2px;" onclick="SalesAgent.QuoteBuilder._addSuggestedProduct(\'' + s.id + '\',' + u.quantity + ')">' + s.name + '</button>';
+            }
+          } else {
+            html += '<button class="sa-btn sm" onclick="SalesAgent.QuoteBuilder.addCustomProduct()">✏️ 手动添加</button>';
+          }
+          html += '</div>';
+        }
+      }
+
+      // 人员提示
+      if (personnelHints.people) {
+        html += '<div style="margin-top:8px;font-size:12px;color:var(--primary);">👷 已提取：' + personnelHints.people + '人团队' + (personnelHints.days ? '，实施' + personnelHints.days + '天' : '') + ' → 已填入人员配置</div>';
+      }
+
+      // 没有识别到任何内容的兜底
+      if (matched.length === 0 && unmatched.length === 0 && ambiguous.length === 0) {
+        html = '<div style="color:var(--gray-500);font-size:13px;">';
+        html += '😕 未识别到产品信息。试试这样描述：<br>';
+        html += '<code style="font-size:12px;">"客户需要1台拉曼主机检测8股物料，包含建模服务和1年维保，3人团队实施60天"</code>';
+        html += '<br><button class="sa-btn sm" style="margin-top:8px;" onclick="SalesAgent.QuoteBuilder._tryLLMParse()">🤖 试试 AI 智能解析</button>';
+        html += '</div>';
+      }
+
+      container.innerHTML = html;
+    },
+
+    /** 切换歧义产品的选中状态 */
+    _toggleAmbiguous(checkbox) {
+      const pid = checkbox.dataset.pid;
+      const product = this.products.find(p => p.productId === pid);
+      if (checkbox.checked) {
+        // 已选中，无需操作
+      } else {
+        // 取消选中 → 从列表中移除
+        this.products = this.products.filter(p => p.productId !== pid);
+        this.renderProductTable();
+        this.refreshCostPreview();
+        UI.toast('已移除「' + (product ? product.name : pid) + '」', 'info');
+      }
+    },
+
+    /** 从建议列表添加产品 */
+    _addSuggestedProduct(productId, quantity) {
+      const productDB = ProductCenter.getProducts();
+      const prod = productDB.find(p => p.id === productId);
+      if (!prod) return;
+      // 检查是否已存在
+      if (this.products.some(p => p.productId === productId)) {
+        UI.toast('该产品已在清单中', 'warning');
+        return;
+      }
+      this.products.push({
+        id: uid(),
+        productId: prod.id,
+        name: prod.name,
+        category: prod.category,
+        subCategory: prod.subCategory,
+        unit: prod.unit,
+        quantity: quantity || 1,
+        standardPrice: prod.standardPrice,
+        adjustedPrice: QuoteEngine.getEffectiveUnitPrice(prod.tieredPricing, quantity || 1, prod.standardPrice),
+        taxRate: prod.taxRate,
+        costPrice: prod.costPrice,
+        discountMin: prod.discountMin,
+        discountMax: prod.discountMax,
+        approvalThreshold: prod.approvalThreshold,
+        isCustom: false,
+        tieredPricing: prod.tieredPricing || [],
+        _effPrice: QuoteEngine.getEffectiveUnitPrice(prod.tieredPricing, quantity || 1, prod.standardPrice),
+        _discountPct: 100
+      });
+      this.renderProductTable();
+      this.refreshCostPreview();
+      UI.toast('✅ 已添加「' + prod.name + '」×' + (quantity || 1), 'success');
+    },
+
+    /** 尝试 LLM 解析（如果后端支持） */
+    async _tryLLMParse() {
+      const text = $('#chatInput').value.trim();
+      if (!text) return;
+      UI.toast('🤖 正在调用 AI 解析...', 'info');
+      try {
+        const productDB = ProductCenter.getProducts();
+        const rules = ProductCenter.getRules();
+        const res = await Auth.authFetch(API_BASE + '/api/parse-chat', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text, products: productDB, rules })
+        });
+        if (res.ok) {
+          const data = await res.json();
+          if (data.matched && data.matched.length > 0) {
+            // 清空并重填
+            this.products = data.matched.map(m => {
+              const prod = productDB.find(p => p.id === m.productId);
+              if (!prod) return null;
+              return {
+                id: uid(), productId: prod.id, name: prod.name,
+                category: prod.category, subCategory: prod.subCategory,
+                unit: prod.unit, quantity: m.quantity || 1,
+                standardPrice: prod.standardPrice,
+                adjustedPrice: QuoteEngine.getEffectiveUnitPrice(prod.tieredPricing, m.quantity || 1, prod.standardPrice),
+                taxRate: prod.taxRate, costPrice: prod.costPrice,
+                discountMin: prod.discountMin, discountMax: prod.discountMax,
+                approvalThreshold: prod.approvalThreshold,
+                isCustom: false, tieredPricing: prod.tieredPricing || [],
+                _effPrice: QuoteEngine.getEffectiveUnitPrice(prod.tieredPricing, m.quantity || 1, prod.standardPrice),
+                _discountPct: 100
+              };
+            }).filter(Boolean);
+            // 人员提示
+            if (data.personnel) {
+              if (data.personnel.people && this.personnel.length > 0) {
+                this.personnel[0].count = data.personnel.people;
+                if (data.personnel.days) this.personnel[0].days = data.personnel.days;
+              }
+              if (data.personnel.days && $('#travelDays')) {
+                $('#travelDays').value = data.personnel.days;
+              }
+            }
+            this.renderProductTable();
+            this.refreshCostPreview();
+            UI.toast('🤖 AI 解析完成：匹配 ' + data.matched.length + ' 个产品', 'success');
+            // 更新解析结果显示
+            const container = $('#parsedResult');
+            container.innerHTML = '<div style="font-weight:600;font-size:13px;margin-bottom:6px;">🤖 AI 解析结果：</div>' +
+              data.matched.map(m => '<div class="sa-parsed-item">✅ <strong>' + m.name + '</strong> ×' + (m.quantity || 1) + ' ' + (m.unit || '') + ' <span style="font-size:11px;color:var(--gray-400);">(AI)</span></div>').join('');
+          } else {
+            UI.toast('AI 未能识别到产品，请尝试更具体的描述', 'warning');
+          }
+        } else {
+          UI.toast('AI 解析服务暂不可用，请使用手动添加', 'warning');
+        }
+      } catch (e) {
+        UI.toast('AI 解析失败：' + e.message, 'error');
+      }
+    },
+
+    /** 添加产品行 */
+    addProductRow() {
+      const productDB = ProductCenter.getProducts();
+      if (productDB.length === 0) { UI.toast('商品中心暂无产品，请先添加', 'warning'); return; }
+      this.products.push({
+        id: uid(),
+        productId: '',
+        name: '',
+        category: '',
+        subCategory: '',
+        unit: '',
+        quantity: 1,
+        standardPrice: 0,
+        adjustedPrice: 0,
+        taxRate: 0.13,
+        costPrice: 0,
+        discountMin: 80,
+        discountMax: 100,
+        approvalThreshold: 85,
+        isCustom: false,
+        tieredPricing: [],
+        _effPrice: 0,
+        _discountPct: 100
+      });
+      this.renderProductTable();
+    },
+
+    /** 添加自定义产品 */
+    addCustomProduct() {
+      const name = prompt('请输入自定义产品名称：');
+      if (!name) return;
+      const cost = parseFloat(prompt('成本价（元）：', '0')) || 0;
+      const price = parseFloat(prompt('标准报价（元）：', '0')) || 0;
+      const taxRate = confirm('税率选13%？(取消则为6%)') ? 0.13 : 0.06;
+      this.products.push({
+        id: uid(),
+        productId: '',
+        name,
+        category: '自定义',
+        subCategory: '自定义',
+        unit: '项',
+        quantity: 1,
+        standardPrice: price,
+        adjustedPrice: price,
+        taxRate: taxRate,
+        costPrice: cost,
+        discountMin: 80,
+        discountMax: 100,
+        approvalThreshold: 85,
+        isCustom: true,
+        tieredPricing: [],
+        _effPrice: price,
+        _discountPct: 100
+      });
+      this.renderProductTable();
+      this.refreshCostPreview();
+      UI.toast('✅ 自定义模块已添加', 'success');
+    },
+
+    /** 渲染产品表格 */
+    renderProductTable() {
+      const tbody = $('#quoteProductBody');
+      if (!tbody) return;
+      const productDB = ProductCenter.getProducts();
+
+      if (this.products.length === 0) {
+        tbody.innerHTML = '<tr class="sa-empty-row"><td colspan="11" class="sa-empty">请通过上方对话输入添加产品，或点击"添加产品"手动选择</td></tr>';
+        $('#quoteProductFoot').innerHTML = '';
+        return;
+      }
+
+      const renderSelect = (currentId, idx) => {
+        let opts = '<option value="">选择产品...</option>';
+        for (const p of productDB) {
+          const sel = p.id === currentId ? ' selected' : '';
+          opts += '<option value="' + p.id + '"' + sel + '>' + p.name + ' (' + p.category + ')</option>';
+        }
+        return '<select class="sa-select qp-input" data-idx="' + idx + '" data-field="productSelect" style="min-width:160px;" onchange="SalesAgent.QuoteBuilder.onProductSelect(' + idx + ', this.value)">' + opts + '</select>';
+      };
+
+      tbody.innerHTML = this.products.map((p, i) => {
+        // 阶梯计价有效单价
+        const effPrice = p._effPrice || p.standardPrice;
+        const hasTier = p.tieredPricing && p.tieredPricing.length > 0;
+        const discountPct = p.standardPrice > 0 ? round2((p.adjustedPrice || effPrice) / effPrice * 100) : 100;
+        return `<tr>
+          <td>${i + 1}</td>
+          <td>${p.isCustom ? '<span class="sa-tag yellow">自定义</span> <strong>' + p.name + '</strong>' : renderSelect(p.productId, i)}</td>
+          <td><span class="sa-tag blue">${p.category || '-'}</span>${hasTier ? ' <span class="sa-tag yellow" title="已启用阶梯计价">📊阶梯</span>' : ''}</td>
+          <td><input class="sa-input small qp-input" data-idx="${i}" data-field="quantity" type="number" value="${p.quantity}" min="1"></td>
+          <td>${p.unit || '-'}</td>
+          <td class="text-right">${fmtMoney(effPrice)}${hasTier ? '<div style="font-size:10px;color:var(--gray-400);">阶梯均价</div>' : ''}</td>
+          <td class="text-center">
+            <select class="sa-select small qp-input" data-idx="${i}" data-field="taxRate" style="width:70px;">
+              <option value="0.06" ${p.taxRate === 0.06 ? 'selected' : ''}>6%</option>
+              <option value="0.13" ${p.taxRate === 0.13 ? 'selected' : ''}>13%</option>
+            </select>
+          </td>
+          <td><input class="sa-input small qp-input" data-idx="${i}" data-field="discountPct" type="number" value="${discountPct}" min="0" max="200" style="width:65px;"> %</td>
+          <td class="text-right" style="font-weight:600;">${fmtMoney((p.adjustedPrice || effPrice) * p.quantity)}</td>
+          <td class="text-right">${fmtMoney(p.costPrice * p.quantity)}</td>
+          <td><button class="sa-btn sm danger" onclick="SalesAgent.QuoteBuilder.removeProduct(${i})">✕</button></td>
+        </tr>`;
+      }).join('');
+
+      // 合计行（使用阶梯有效单价）
+      const totalBase = this.products.reduce((s, p) => s + (p._effPrice || p.standardPrice) * p.quantity, 0);
+      const totalAdj = this.products.reduce((s, p) => s + (p.adjustedPrice || p._effPrice || p.standardPrice) * p.quantity, 0);
+      const totalCost = this.products.reduce((s, p) => s + p.costPrice * p.quantity, 0);
+      $('#quoteProductFoot').innerHTML = `
+        <tr style="font-weight:600;background:var(--gray-50);">
+          <td colspan="5" style="text-align:right;">合计</td>
+          <td class="text-right">${fmtMoney(totalBase)}</td>
+          <td></td>
+          <td></td>
+          <td class="text-right" style="color:var(--primary);">${fmtMoney(totalAdj)}</td>
+          <td class="text-right">${fmtMoney(totalCost)}</td>
+          <td></td>
+        </tr>
+      `;
+
+      // Bind input events for dynamically created inputs
+      $$('.qp-input').forEach(el => {
+        if (!el._bound) {
+          el._bound = true;
+          el.addEventListener('input', () => this.refreshCostPreview());
+          el.addEventListener('change', () => this.refreshCostPreview());
+        }
+      });
+    },
+
+    /** 产品选择change事件 */
+    onProductSelect(idx, productId) {
+      if (!productId) return;
+      const productDB = ProductCenter.getProducts();
+      const prod = productDB.find(p => p.id === productId);
+      if (!prod) return;
+      const p = this.products[idx];
+      p.productId = prod.id;
+      p.name = prod.name;
+      p.category = prod.category;
+      p.subCategory = prod.subCategory;
+      p.unit = prod.unit;
+      p.standardPrice = prod.standardPrice;
+      p.taxRate = prod.taxRate;
+      p.costPrice = prod.costPrice;
+      p.discountMin = prod.discountMin;
+      p.discountMax = prod.discountMax;
+      p.approvalThreshold = prod.approvalThreshold;
+      p.tieredPricing = prod.tieredPricing || [];
+      p._effPrice = QuoteEngine.getEffectiveUnitPrice(p.tieredPricing, p.quantity, prod.standardPrice);
+      p.adjustedPrice = p._effPrice;
+      p._discountPct = 100;
+      this.renderProductTable();
+      this.refreshCostPreview();
+    },
+
+    removeProduct(idx) {
+      this.products.splice(idx, 1);
+      this.renderProductTable();
+      this.refreshCostPreview();
+    },
+
+    /** 添加人员行 */
+    addPersonnelRow() {
+      this.personnel.push({ id: uid(), type: '自定义', count: 0, days: 0, rate: 1000 });
+      this.renderPersonnelTable();
+    },
+
+    renderPersonnelTable() {
+      const tbody = $('#personnelBody');
+      if (!tbody) return;
+      tbody.innerHTML = this.personnel.map((p, i) => `
+        <tr>
+          <td><input class="sa-input" value="${p.type}" onchange="SalesAgent.QuoteBuilder.personnel[${i}].type=this.value;SalesAgent.QuoteBuilder.refreshCostPreview()"></td>
+          <td><input class="sa-input small" type="number" value="${p.count}" min="0" onchange="SalesAgent.QuoteBuilder.personnel[${i}].count=Number(this.value);SalesAgent.QuoteBuilder.refreshCostPreview()"></td>
+          <td><input class="sa-input small" type="number" value="${p.days}" min="0" onchange="SalesAgent.QuoteBuilder.personnel[${i}].days=Number(this.value);SalesAgent.QuoteBuilder.refreshCostPreview()"></td>
+          <td><input class="sa-input small" type="number" value="${p.rate}" min="0" onchange="SalesAgent.QuoteBuilder.personnel[${i}].rate=Number(this.value);SalesAgent.QuoteBuilder.refreshCostPreview()"></td>
+          <td style="font-weight:600;">${fmtMoney(p.count * p.days * p.rate)}</td>
+          <td><button class="sa-btn sm danger" onclick="SalesAgent.QuoteBuilder.removePersonnel(${i})">✕</button></td>
+        </tr>
+      `).join('');
+      // 合计
+      const total = this.personnel.reduce((s, p) => s + p.count * p.days * p.rate, 0);
+      const totalEl = $('#personnelTotal');
+      if (totalEl) totalEl.textContent = fmtMoney(total);
+    },
+
+    removePersonnel(idx) {
+      this.personnel.splice(idx, 1);
+      this.renderPersonnelTable();
+      this.refreshCostPreview();
+    },
+
+    /** 获取当前表单的人员数据 */
+    getPersonnelData() {
+      // 同步 personnel 数组
+      for (let i = 0; i < this.personnel.length; i++) {
+        const p = this.personnel[i];
+        p.count = p.count || 0;
+        p.days = p.days || 0;
+        p.rate = p.rate || 0;
+      }
+      return this.personnel;
+    },
+
+    /** 刷新成本预览 */
+    refreshCostPreview() {
+      // 同步产品数据（从DOM输入框）
+      $$('.qp-input').forEach(el => {
+        const idx = parseInt(el.dataset.idx);
+        const field = el.dataset.field;
+        if (isNaN(idx) || !this.products[idx]) return;
+        const p = this.products[idx];
+        if (field === 'quantity') {
+          p.quantity = parseInt(el.value) || 1;
+          // 数量变化时，重新计算阶梯计价有效单价
+          p._effPrice = QuoteEngine.getEffectiveUnitPrice(p.tieredPricing, p.quantity, p.standardPrice);
+        }
+        else if (field === 'taxRate') p.taxRate = parseFloat(el.value);
+        else if (field === 'discountPct') {
+          const discountPct = parseFloat(el.value) || 100;
+          const basePrice = p._effPrice || p.standardPrice;
+          p.adjustedPrice = round2(basePrice * discountPct / 100);
+          p._discountPct = discountPct;
+        }
+      });
+
+      // 确保所有产品都有 _effPrice（初次加载或非DOM触发时）
+      for (const p of this.products) {
+        if (p._effPrice === undefined) {
+          p._effPrice = QuoteEngine.getEffectiveUnitPrice(p.tieredPricing, p.quantity, p.standardPrice);
+        }
+        // 确保 adjustedPrice 基于有效价格
+        if (p._discountPct === undefined && p.standardPrice > 0) {
+          p._discountPct = round2((p.adjustedPrice || p.standardPrice) / (p._effPrice || p.standardPrice) * 100);
+        }
+      }
+
+      // 同步人员数据
+      this.getPersonnelData();
+
+      const personnelCost = this.personnel.reduce((s, p) => s + (p.count || 0) * (p.days || 0) * (p.rate || 0), 0);
+      const travelDays = parseInt($('#travelDays')?.value) || 0;
+      const travelTrips = parseInt($('#travelTrips')?.value) || 0;
+      const travelPeople = parseInt($('#travelPeople')?.value) || 0;
+      const travelHotel = parseInt($('#travelHotel')?.value) || 200;
+      const travelRoundTrip = parseInt($('#travelRoundTrip')?.value) || 1500;
+      const travelCost = QuoteEngine.calcTravelCost(travelDays, travelTrips, travelPeople, travelHotel, travelRoundTrip);
+
+      // 产品数据用于毛利计算（使用阶梯有效单价）
+      const adjProducts = this.products.map(p => {
+        const effPrice = p._effPrice || p.standardPrice;
+        const adjPrice = p.adjustedPrice || effPrice;
+        return {
+          name: p.name,
+          standardPrice: effPrice,
+          adjustedPrice: adjPrice,
+          taxRate: p.taxRate,
+          costPrice: p.costPrice,
+          quantity: p.quantity,
+          discountMin: p.discountMin,
+          discountMax: p.discountMax,
+          approvalThreshold: p.approvalThreshold
+        };
+      });
+
+      const result = QuoteEngine.calcProfit(adjProducts, personnelCost, travelCost);
+
+      // 更新UI
+      const sumPC = $('#sumProductCost'); if (sumPC) sumPC.textContent = fmtMoney(result.totalProductCost);
+      const sumPers = $('#sumPersonnelCost'); if (sumPers) sumPers.textContent = fmtMoney(personnelCost);
+      const sumTravel = $('#sumTravelCost'); if (sumTravel) sumTravel.textContent = fmtMoney(travelCost);
+      const sumTotal = $('#sumTotalCost'); if (sumTotal) sumTotal.textContent = fmtMoney(result.totalCost);
+      const baseQ = $('#baseQuoteDisplay'); if (baseQ) baseQ.textContent = fmtMoney(result.totalBaseQuote);
+      const adjQ = $('#adjustedQuoteDisplay'); if (adjQ) adjQ.textContent = fmtMoney(result.totalAdjQuote);
+      const exTax = $('#sumExTaxQuote'); if (exTax) exTax.textContent = fmtMoney(result.totalExTaxQuote);
+      const gp = $('#sumGrossProfit'); if (gp) {
+        gp.textContent = fmtMoney(result.grossProfit);
+        gp.className = result.grossProfit >= 0 ? 'sa-profit-positive' : 'sa-profit-negative';
+      }
+      const pr = $('#sumProfitRate'); if (pr) {
+        pr.textContent = fmtPercent(result.profitRate);
+        pr.className = result.profitRate >= (Store.get('settings', {}).profitThreshold || 20) ? 'sa-profit-positive' : 'sa-profit-warning';
+      }
+      const travelTotal = $('#travelTotal'); if (travelTotal) travelTotal.textContent = fmtMoney(travelCost);
+
+      // 警告
+      const warnEl = $('#approvalWarning');
+      if (warnEl) {
+        if (result.warnings.length > 0) {
+          warnEl.style.display = 'block';
+          warnEl.innerHTML = '⚠️ ' + result.warnings.join('；');
+        } else {
+          warnEl.style.display = 'none';
+        }
+      }
+
+      // 更新人员表格
+      this.renderPersonnelTable();
+    },
+
+    /** 保存项目 */
+    saveProject() {
+      const name = $('#projectName').value.trim();
+      if (!name) { UI.toast('请填写项目名称', 'error'); return; }
+
+      this.refreshCostPreview();
+      const personnelCost = this.personnel.reduce((s, p) => s + (p.count || 0) * (p.days || 0) * (p.rate || 0), 0);
+      const travelDays = parseInt($('#travelDays')?.value) || 0;
+      const travelTrips = parseInt($('#travelTrips')?.value) || 0;
+      const travelPeople = parseInt($('#travelPeople')?.value) || 0;
+      const travelHotel = parseInt($('#travelHotel')?.value) || 200;
+      const travelRoundTrip = parseInt($('#travelRoundTrip')?.value) || 1500;
+      const travelCost = QuoteEngine.calcTravelCost(travelDays, travelTrips, travelPeople, travelHotel, travelRoundTrip);
+
+      const adjProducts = this.products.map(p => {
+        const effPrice = p._effPrice || p.standardPrice;
+        return {
+          name: p.name,
+          standardPrice: effPrice,
+          adjustedPrice: p.adjustedPrice || effPrice,
+          taxRate: p.taxRate,
+          costPrice: p.costPrice,
+          quantity: p.quantity,
+          discountMin: p.discountMin,
+          discountMax: p.discountMax,
+          approvalThreshold: p.approvalThreshold
+        };
+      });
+
+      const result = QuoteEngine.calcProfit(adjProducts, personnelCost, travelCost);
+
+      const project = {
+        id: App.currentProjectId || uid(),
+        name: name,
+        customerName: $('#customerName').value.trim(),
+        customerType: $('#customerType').value,
+        region: $('#region').value.trim(),
+        salesperson: $('#salesperson').value.trim(),
+        expectedClose: $('#expectedClose').value,
+        status: $('#projectStatus').value,
+        notes: $('#projectNotes').value.trim(),
+        products: JSON.parse(JSON.stringify(this.products)),
+        personnel: JSON.parse(JSON.stringify(this.personnel)),
+        travel: { days: travelDays, trips: travelTrips, people: travelPeople, hotelRate: travelHotel, roundTripRate: travelRoundTrip },
+        baseQuote: result.totalBaseQuote,
+        adjustedQuote: result.totalAdjQuote,
+        costs: { productCost: result.totalProductCost, personnelCost, travelCost, totalCost: result.totalCost },
+        profitMargin: { grossProfit: result.grossProfit, profitRate: result.profitRate },
+        createdAt: new Date().toISOString(),
+        snapshot: JSON.parse(JSON.stringify({
+          products: this.products,
+          personnel: this.personnel,
+          travel: { days: travelDays, trips: travelTrips, people: travelPeople, hotelRate: travelHotel, roundTripRate: travelRoundTrip },
+          result
+        }))
+      };
+
+      const projects = Store.get('projects', []);
+      const idx = projects.findIndex(p => p.id === project.id);
+      if (idx >= 0) projects[idx] = project;
+      else projects.unshift(project);
+      Store.set('projects', projects);
+      App.currentProjectId = project.id;
+
+      // 更新显示
+      const display = $('#projectIdDisplay');
+      if (display) { display.style.display = 'inline-block'; display.textContent = 'ID: ' + project.id.slice(-8); }
+
+      // 保存客户偏好
+      this.saveCustomerPreference(project.customerName);
+
+      UI.toast('✅ 项目「' + name + '」已保存', 'success');
+      DataManager.refreshAllStorageUI();
+      Store.checkSpace();
+      Store.syncProject(project);  // 同步到后端数据库
+      window.dispatchEvent(new CustomEvent('sa:quote-saved', { detail: project }));
+    },
+
+    /** 重置 */
+    resetQuote() {
+      if (!UI.confirm('确认重置当前报价？未保存的数据将丢失。')) return;
+      this.products = [];
+      this.personnel = [
+        { id: uid(), type: '研发工程师', count: 0, days: 0, rate: 1500 },
+        { id: uid(), type: '实施工程师', count: 0, days: 0, rate: 1000 }
+      ];
+      App.currentProjectId = null;
+      $('#projectName').value = '';
+      $('#customerName').value = '';
+      $('#customerType').value = '';
+      $('#region').value = '';
+      $('#salesperson').value = '';
+      $('#expectedClose').value = '';
+      $('#projectStatus').value = '意向';
+      $('#projectNotes').value = '';
+      $('#chatInput').value = '';
+      $('#parsedResult').innerHTML = '';
+      $('#travelDays').value = '0';
+      $('#travelTrips').value = '0';
+      $('#travelPeople').value = '0';
+      $('#travelHotel').value = '200';
+      $('#travelRoundTrip').value = '1500';
+      $('#projectIdDisplay').style.display = 'none';
+      this.renderProductTable();
+      this.renderPersonnelTable();
+      this.refreshCostPreview();
+      UI.toast('报价已重置', 'info');
+    },
+
+    /** 生成报价单预览 */
+    previewQuotation() {
+      this.refreshCostPreview();
+      if (this.products.length === 0) { UI.toast('请先添加产品', 'warning'); return; }
+
+      const name = $('#projectName').value.trim() || '未命名项目';
+      const customer = $('#customerName').value.trim() || '-';
+      const totalBase = this.products.reduce((s, p) => s + (p._effPrice || p.standardPrice) * p.quantity, 0);
+      const totalAdj = this.products.reduce((s, p) => s + (p.adjustedPrice || p._effPrice || p.standardPrice) * p.quantity, 0);
+      const personnelCost = this.personnel.reduce((s, p) => s + (p.count || 0) * (p.days || 0) * (p.rate || 0), 0);
+      const travelDays = parseInt($('#travelDays')?.value) || 0;
+      const travelTrips = parseInt($('#travelTrips')?.value) || 0;
+      const travelPeople = parseInt($('#travelPeople')?.value) || 0;
+      const travelHotel = parseInt($('#travelHotel')?.value) || 200;
+      const travelRoundTrip = parseInt($('#travelRoundTrip')?.value) || 1500;
+      const travelCost = QuoteEngine.calcTravelCost(travelDays, travelTrips, travelPeople, travelHotel, travelRoundTrip);
+
+      const now = new Date().toLocaleDateString('zh-CN');
+
+      const content = `
+        <div style="max-width:800px;margin:0 auto;">
+          <div style="text-align:center;margin-bottom:20px;">
+            <h2 style="margin:0 0 4px;">报价单</h2>
+            <div style="color:var(--gray-500);">辛孚营销Agent · 自动生成</div>
+            <div style="color:var(--gray-400);font-size:12px;">生成日期：${now}</div>
+          </div>
+
+          <table style="width:100%;border-collapse:collapse;margin-bottom:16px;font-size:13px;">
+            <tr><td style="padding:4px 8px;width:80px;font-weight:600;">项目名称</td><td>${name}</td><td style="width:80px;font-weight:600;">客户名称</td><td>${customer}</td></tr>
+            <tr><td style="padding:4px 8px;font-weight:600;">销售人员</td><td>${$('#salesperson').value || '-'}</td><td style="font-weight:600;">预计成交</td><td>${$('#expectedClose').value || '-'}</td></tr>
+          </table>
+
+          <h4 style="margin:16px 0 8px;">产品明细</h4>
+          <table style="width:100%;border-collapse:collapse;font-size:13px;margin-bottom:16px;">
+            <thead>
+              <tr style="background:var(--gray-50);">
+                <th style="padding:8px;border:1px solid var(--gray-200);text-align:left;">序号</th>
+                <th style="padding:8px;border:1px solid var(--gray-200);text-align:left;">产品名称</th>
+                <th style="padding:8px;border:1px solid var(--gray-200);text-align:center;">数量</th>
+                <th style="padding:8px;border:1px solid var(--gray-200);text-align:center;">单位</th>
+                <th style="padding:8px;border:1px solid var(--gray-200);text-align:right;">标准报价</th>
+                <th style="padding:8px;border:1px solid var(--gray-200);text-align:right;">折后报价</th>
+                <th style="padding:8px;border:1px solid var(--gray-200);text-align:center;">税率</th>
+                <th style="padding:8px;border:1px solid var(--gray-200);text-align:right;">小计（含税）</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${this.products.map((p, i) => {
+                const effPrice = p._effPrice || p.standardPrice;
+                const adjPrice = p.adjustedPrice || effPrice;
+                return `
+                <tr>
+                  <td style="padding:8px;border:1px solid var(--gray-200);">${i+1}</td>
+                  <td style="padding:8px;border:1px solid var(--gray-200);">${p.name}${p.isCustom ? ' (自定义)' : ''}${p.tieredPricing && p.tieredPricing.length > 0 ? ' 📊阶梯计价' : ''}</td>
+                  <td style="padding:8px;border:1px solid var(--gray-200);text-align:center;">${p.quantity}</td>
+                  <td style="padding:8px;border:1px solid var(--gray-200);text-align:center;">${p.unit}</td>
+                  <td style="padding:8px;border:1px solid var(--gray-200);text-align:right;">${fmtMoney2(effPrice)}</td>
+                  <td style="padding:8px;border:1px solid var(--gray-200);text-align:right;">${fmtMoney2(adjPrice)}</td>
+                  <td style="padding:8px;border:1px solid var(--gray-200);text-align:center;">${(p.taxRate*100).toFixed(0)}%</td>
+                  <td style="padding:8px;border:1px solid var(--gray-200);text-align:right;font-weight:600;">${fmtMoney2(adjPrice * p.quantity)}</td>
+                </tr>`;
+              }).join('')}
+              <tr style="font-weight:700;background:var(--gray-50);">
+                <td colspan="7" style="padding:8px;border:1px solid var(--gray-200);text-align:right;">合计</td>
+                <td style="padding:8px;border:1px solid var(--gray-200);text-align:right;">${fmtMoney2(totalAdj)}</td>
+              </tr>
+            </tbody>
+          </table>
+
+          ${this.personnel.some(p => (p.count || 0) > 0) ? `
+          <h4 style="margin:16px 0 8px;">人员费用</h4>
+          <table style="width:100%;border-collapse:collapse;font-size:13px;margin-bottom:16px;">
+            <thead>
+              <tr style="background:var(--gray-50);">
+                <th style="padding:8px;border:1px solid var(--gray-200);">类型</th>
+                <th style="padding:8px;border:1px solid var(--gray-200);text-align:center;">人数</th>
+                <th style="padding:8px;border:1px solid var(--gray-200);text-align:center;">天数</th>
+                <th style="padding:8px;border:1px solid var(--gray-200);text-align:right;">单价</th>
+                <th style="padding:8px;border:1px solid var(--gray-200);text-align:right;">小计</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${this.personnel.filter(p => (p.count || 0) > 0).map(p => `
+                <tr>
+                  <td style="padding:8px;border:1px solid var(--gray-200);">${p.type}</td>
+                  <td style="padding:8px;border:1px solid var(--gray-200);text-align:center;">${p.count || 0}</td>
+                  <td style="padding:8px;border:1px solid var(--gray-200);text-align:center;">${p.days || 0}</td>
+                  <td style="padding:8px;border:1px solid var(--gray-200);text-align:right;">${fmtMoney2(p.rate)}</td>
+                  <td style="padding:8px;border:1px solid var(--gray-200);text-align:right;">${fmtMoney2((p.count||0)*(p.days||0)*(p.rate||0))}</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+          ` : ''}
+
+          ${travelCost > 0 ? `
+          <h4 style="margin:16px 0 8px;">差旅费用</h4>
+          <div style="font-size:13px;line-height:2;">项目天数：${travelDays} 天 | 往返：${travelTrips} 次 | 人数：${travelPeople} 人 | 合计：<strong>${fmtMoney2(travelCost)}</strong></div>
+          ` : ''}
+
+          <div style="margin-top:20px;padding:16px;background:var(--gray-50);border-radius:8px;">
+            <table style="width:100%;font-size:14px;">
+              <tr><td>报价总额（含税）</td><td style="text-align:right;font-size:18px;font-weight:700;">${fmtMoney2(totalAdj)}</td></tr>
+              <tr><td style="padding-top:8px;">毛利</td><td style="text-align:right;font-size:18px;font-weight:700;color:var(--success);padding-top:8px;">${fmtMoney2(this._lastProfitResult ? this._lastProfitResult.grossProfit : 0)}</td></tr>
+            </table>
+          </div>
+
+          <div style="margin-top:32px;font-size:12px;color:var(--gray-400);">
+            <div style="display:flex;justify-content:space-between;">
+              <span>制单人：${$('#salesperson').value || '________'}</span>
+              <span>日期：${now}</span>
+            </div>
+          </div>
+        </div>
+      `;
+
+      // 计算并保存利润结果
+      const adjProducts = this.products.map(p => {
+        const effPrice = p._effPrice || p.standardPrice;
+        return {
+          name: p.name, standardPrice: effPrice, adjustedPrice: p.adjustedPrice || effPrice,
+          taxRate: p.taxRate, costPrice: p.costPrice, quantity: p.quantity,
+          discountMin: p.discountMin, discountMax: p.discountMax, approvalThreshold: p.approvalThreshold
+        };
+      });
+      this._lastProfitResult = QuoteEngine.calcProfit(adjProducts, personnelCost, travelCost);
+
+      $('#quotationPreviewContent').innerHTML = content;
+      UI.openModal('modalQuotation');
+    },
+
+    /** 打印报价单 */
+    printQuotation() {
+      window.print();
+    },
+
+    /** 从项目记录恢复 */
+    loadProject(project) {
+      App.currentProjectId = project.id;
+      $('#projectName').value = project.name || '';
+      $('#customerName').value = project.customerName || '';
+      $('#customerType').value = project.customerType || '';
+      $('#region').value = project.region || '';
+      $('#salesperson').value = project.salesperson || '';
+      $('#expectedClose').value = project.expectedClose || '';
+      $('#projectStatus').value = project.status || '意向';
+      $('#projectNotes').value = project.notes || '';
+      $('#chatInput').value = '';
+      $('#parsedResult').innerHTML = '';
+
+      this.products = (project.products || []).map(p => {
+        const effPrice = QuoteEngine.getEffectiveUnitPrice(p.tieredPricing, p.quantity || 1, p.standardPrice);
+        return { ...p, id: p.id || uid(), _effPrice: effPrice, _discountPct: p.standardPrice > 0 ? round2((p.adjustedPrice || effPrice) / effPrice * 100) : 100 };
+      });
+      this.personnel = (project.personnel || []).length > 0
+        ? project.personnel.map(p => ({ ...p, id: p.id || uid() }))
+        : [
+            { id: uid(), type: '研发工程师', count: 0, days: 0, rate: 1500 },
+            { id: uid(), type: '实施工程师', count: 0, days: 0, rate: 1000 }
+          ];
+
+      if (project.travel) {
+        $('#travelDays').value = project.travel.days || 0;
+        $('#travelTrips').value = project.travel.trips || 0;
+        $('#travelPeople').value = project.travel.people || 0;
+        $('#travelHotel').value = project.travel.hotelRate || 200;
+        $('#travelRoundTrip').value = project.travel.roundTripRate || 1500;
+      }
+
+      const display = $('#projectIdDisplay');
+      if (display) { display.style.display = 'inline-block'; display.textContent = 'ID: ' + project.id.slice(-8); }
+
+      this.renderProductTable();
+      this.renderPersonnelTable();
+      this.refreshCostPreview();
+      App.switchTab('quote');
+      window.scrollTo(0, 0);
+      UI.toast('✅ 项目「' + project.name + '」已恢复到报价面板', 'success');
+    },
+
+    /** 客户偏好 */
+    saveCustomerPreference(customerName) {
+      if (!customerName) return;
+      const prefs = Store.get('preferences', []);
+      const existing = prefs.find(p => p.customerName === customerName);
+      const prefData = {
+        customerName,
+        preferredProducts: this.products.map(p => ({ name: p.name, productId: p.productId })),
+        notes: '',
+        updatedAt: new Date().toISOString()
+      };
+      if (existing) Object.assign(existing, prefData);
+      else prefs.push(prefData);
+      Store.set('preferences', prefs);
+    },
+
+    loadCustomerPreference(customerName) {
+      if (!customerName || this.products.length > 0) return;
+      const prefs = Store.get('preferences', []);
+      const found = prefs.find(p => p.customerName === customerName);
+      if (found && found.preferredProducts && found.preferredProducts.length > 0) {
+        // 不自动加载，只是提示
+      }
+    }
+  };
+
+  /* =========================== PROJECT RECORDS =========================== */
+  const ProjectRecords = {
+    init() {
+      // Bind filter change events
+      $$('#recordsFilterBar .sa-input, #recordsFilterBar .sa-select').forEach(el => {
+        el.addEventListener('input', () => this.render());
+        el.addEventListener('change', () => this.render());
+      });
+      // 销售默认只看自己的项目
+      const cb = $('#filterMyProjects');
+      if (cb && !Auth.hasRole('admin', 'manager')) {
+        cb.checked = true;
+      }
+    },
+
+    clearFilters() {
+      const ids = ['filterKeyword', 'filterRegion', 'filterCustomer', 'filterSalesperson', 'filterTime', 'filterStatus'];
+      ids.forEach(id => { const el = $('#' + id); if (el) el.value = ''; });
+      // 销售角色默认勾选"仅看我的"
+      const cb = $('#filterMyProjects');
+      if (cb) cb.checked = !Auth.hasRole('admin', 'manager');
+      this.render();
+    },
+
+    render() {
+      let projects = Store.get('projects', []);
+      const keyword = ($('#filterKeyword')?.value || '').toLowerCase();
+      const region = $('#filterRegion')?.value || '';
+      const customer = $('#filterCustomer')?.value || '';
+      const salesperson = $('#filterSalesperson')?.value || '';
+      const time = $('#filterTime')?.value || '';
+      const status = $('#filterStatus')?.value || '';
+
+      if (keyword) projects = projects.filter(p => (p.name || '').toLowerCase().includes(keyword) || (p.customerName || '').toLowerCase().includes(keyword));
+      if (region) projects = projects.filter(p => p.region === region);
+      if (customer) projects = projects.filter(p => p.customerName === customer);
+      if (salesperson) projects = projects.filter(p => p.salesperson === salesperson);
+      if (time) projects = projects.filter(p => p.expectedClose === time);
+      if (status) projects = projects.filter(p => p.status === status);
+
+      // "仅看我的" 筛选（销售默认开启）
+      const myCheckbox = $('#filterMyProjects');
+      if (myCheckbox && myCheckbox.checked) {
+        const uid = Auth.currentUser?.id;
+        if (uid) projects = projects.filter(p => (p.createdBy || '') === uid);
+      }
+
+      // 更新筛选下拉选项
+      const allProjects = Store.get('projects', []);
+      const updateSelect = (id, field) => {
+        const sel = $('#' + id);
+        if (!sel || sel.value) return; // 已有值时保留
+        const values = [...new Set(allProjects.map(p => p[field]).filter(Boolean))];
+        const currentVal = sel.value;
+        sel.innerHTML = '<option value="">全部' + (field === 'region' ? '地区' : field === 'customerName' ? '客户' : '销售') + '</option>' +
+          values.map(v => '<option value="' + v + '"' + (v === currentVal ? ' selected' : '') + '>' + v + '</option>').join('');
+      };
+      updateSelect('filterRegion', 'region');
+      updateSelect('filterCustomer', 'customerName');
+      updateSelect('filterSalesperson', 'salesperson');
+
+      const container = $('#projectRecordsList');
+      if (!container) return;
+
+      if (projects.length === 0) {
+        container.innerHTML = '<div class="sa-empty"><div class="icon">📭</div><div class="text">暂无匹配的项目记录</div></div>';
+        return;
+      }
+
+      container.innerHTML = projects.map(p => {
+        const statusTagMap = {
+          '意向': 'blue', '报价中': 'yellow', '谈判中': 'yellow', '已签约': 'green', '已丢单': 'red'
+        };
+        const tagClass = statusTagMap[p.status] || 'gray';
+        const date = p.createdAt ? new Date(p.createdAt).toLocaleDateString('zh-CN') : '-';
+        const profitRate = p.profitMargin ? p.profitMargin.profitRate : 0;
+        const rateClass = profitRate >= 20 ? 'sa-profit-positive' : 'sa-profit-warning';
+
+        return `
+        <div class="sa-project-card" onclick="SalesAgent.QuoteBuilder.loadProject(SalesAgent.ProjectRecords.findProjectById('${p.id}'))">
+          <div class="top">
+            <div>
+              <div class="name">${p.name}</div>
+              <div class="meta">
+                <span>👤 ${p.customerName || '-'}</span>
+                <span>📍 ${p.region || '-'}</span>
+                <span>🧑 ${p.salesperson || '-'}</span>
+              </div>
+            </div>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <span class="sa-tag ${tagClass}">${p.status || '-'}</span>
+              ${p.approvalStatus === 'pending' ? '<span class="sa-tag yellow">🟡待审批</span>' : ''}
+              ${p.approvalStatus === 'approved' ? '<span class="sa-tag green">✅已审批</span>' : ''}
+              ${p.approvalStatus === 'rejected' ? '<span class="sa-tag red">❌已驳回</span>' : ''}
+              <span class="sa-tag gray">${p.expectedClose || '-'}</span>
+            </div>
+          </div>
+          <div class="stats">
+            <span>📊 报价：<strong>${fmtMoney(p.adjustedQuote || 0)}</strong></span>
+            <span>💰 毛利：<strong class="${rateClass}">${fmtPercent(profitRate)}</strong></span>
+            <span>📅 ${date}</span>
+            <span style="color:var(--gray-400);">#${(p.id || '').slice(-8)}</span>
+          </div>
+        </div>
+        `;
+      }).join('');
+    },
+
+    findProjectById(id) {
+      return Store.get('projects', []).find(p => p.id === id);
+    }
+  };
+
+  /* =========================== GLOBAL API (外部集成接口) =========================== */
+  window.SalesAgent = {
+    Auth,
+    App,
+    Store,
+    ProductCenter,
+    QuoteEngine,
+    QuoteBuilder,
+    ProjectRecords,
+    PurchaseTracker,
+    ApprovalCenter,
+    DataManager,
+    UI,
+    // 外部集成：设置CRM数据
+    setCRMData(customers) {
+      // customers: [{name, type, region, salesperson}]
+      const datalist = $('#customerList');
+      if (datalist && Array.isArray(customers)) {
+        datalist.innerHTML = customers.map(c => '<option value="' + c.name + '">' + c.region + ' | ' + c.salesperson + '</option>').join('');
+      }
+    },
+    // 外部集成：获取当前报价数据
+    getCurrentQuote() {
+      QuoteBuilder.refreshCostPreview();
+      return {
+        projectName: $('#projectName')?.value || '',
+        customerName: $('#customerName')?.value || '',
+        products: QuoteBuilder.products,
+        personnel: QuoteBuilder.personnel
+      };
+    },
+    // 外部集成：初始化回调
+    onInit: null
+  };
+
+  /* =========================== BOOT =========================== */
+  document.addEventListener('DOMContentLoaded', function() {
+    // 监听分类变化更新子类选项
+    $('#mpCategory')?.addEventListener('change', function() {
+      ProductCenter.updateSubCatSelect(this.value);
+    });
+    $('#productCatFilter')?.addEventListener('change', function() {
+      ProductCenter.renderAll();
+    });
+
+    $('#loginPassword')?.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') Auth.login();
+    });
+    $('#loginUsername')?.addEventListener('keydown', function(e) {
+      if (e.key === 'Enter') $('#loginPassword').focus();
+    });
+
+    // 直接显示登录界面，后台静默恢复
+    $('#loginOverlay').style.display = 'flex';
+    $('#loginUsername').focus();
+
+    // 持续清空密码框直到用户手动聚焦密码框
+    let pwdTouched = false;
+    const clearPwdInterval = setInterval(() => {
+      if (!pwdTouched && $('#loginPassword')?.value) {
+        $('#loginPassword').value = '';
+      }
+    }, 100);
+    $('#loginPassword')?.addEventListener('focus', () => {
+      pwdTouched = true;
+      clearInterval(clearPwdInterval);
+      $('#loginPassword').value = '';
+    });
+    if (Auth.restoreSession()) {
+      Auth.authFetch(API_BASE + '/api/auth/me')
+        .then(r => r.json())
+        .then(data => {
+          if (data.ok) {
+            Auth.currentUser = data.user;
+            Auth._onLoginSuccess();
+          } else {
+            Auth.logout();
+          }
+        })
+        .catch(() => { /* 恢复失败，留在登录界面 */ });
+    }
+  });
+
+  // 页面关闭前检查存储
+  window.addEventListener('beforeunload', function() {
+    Store.checkSpace();
+  });
+
+})();
+</script>
+
+</body>
+</html>
